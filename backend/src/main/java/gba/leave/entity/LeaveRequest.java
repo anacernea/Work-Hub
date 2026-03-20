@@ -8,10 +8,10 @@ import gba.leave.constants.LeaveRequestStatus;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "GBA_LEAVE_REQUESTS")
+@Table(name = "leave_requests")
 public class LeaveRequest implements Serializable {
 
     @Id
@@ -44,6 +44,18 @@ public class LeaveRequest implements Serializable {
     @Enumerated(EnumType.STRING)
     @Column(name = "status",  nullable = false)
     private LeaveRequestStatus status;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "approved_at")
+    private LocalDateTime approvedAt;
+
+    @Column(name = "rejected_at")
+    private LocalDateTime rejectedAt;
+
+    @Column(name = "comment")
+    private String comment;
 
     public LeaveRequestStatus getStatus() {
         return status;
@@ -99,5 +111,37 @@ public class LeaveRequest implements Serializable {
 
     public void setLeaveRequestId(Integer leaveRequestId) {
         this.leaveRequestId = leaveRequestId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getApprovedAt() {
+        return approvedAt;
+    }
+
+    public void setApprovedAt(LocalDateTime approvedAt) {
+        this.approvedAt = approvedAt;
+    }
+
+    public LocalDateTime getRejectedAt() {
+        return rejectedAt;
+    }
+
+    public void setRejectedAt(LocalDateTime rejectedAt) {
+        this.rejectedAt = rejectedAt;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 }

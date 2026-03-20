@@ -8,7 +8,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 
 @Entity
-@Table(name = "GBA_USER_DAYS")
+@Table(name = "user_days")
 @IdClass(UserDaysId.class)
 public class UserDays implements Serializable
 {

@@ -1,13 +1,13 @@
 package gba.leave.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import gba.leave.constants.LeaveTypeCode;
-import gba.leave.constants.UserProfile;
 
 import javax.persistence.*;
 import java.io.Serializable;
 
 @Entity
-@Table(name = "GBA_LEAVE_TYPES")
+@Table(name = "leave_types")
 public class LeaveType implements Serializable
 {
 
@@ -28,6 +28,16 @@ public class LeaveType implements Serializable
 
     @Column(name = "requires_tracking", nullable = false)
     private Boolean requiresTracking;
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "leave_type_template_id")
+    private LeaveTypeTemplate leaveTypeTemplate;
 
     public String getName() {
         return name;
@@ -67,5 +77,21 @@ public class LeaveType implements Serializable
 
     public void setRequiresTracking(Boolean requiresTracking) {
         this.requiresTracking = requiresTracking;
+    }
+
+    public Company getCompany() {
+        return company;
+    }
+
+    public void setCompany(Company company) {
+        this.company = company;
+    }
+
+    public LeaveTypeTemplate getLeaveTypeTemplate() {
+        return leaveTypeTemplate;
+    }
+
+    public void setLeaveTypeTemplate(LeaveTypeTemplate leaveTypeTemplate) {
+        this.leaveTypeTemplate = leaveTypeTemplate;
     }
 }

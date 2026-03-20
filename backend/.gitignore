@@ -40,6 +40,9 @@ Thumbs.db
 *.exe
 *.war
 
+# Sensitive config
+config/GBALeaveService.properties
+
 # Large media files
 *.mp4
 *.tiff

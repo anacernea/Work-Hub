@@ -1,13 +1,14 @@
 package gba.leave.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import javax.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "GBA_FREE_DAYS")
+@Table(name = "free_days")
 public class FreeDay implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,6 +45,32 @@ public class FreeDay implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "free_day_template_id")
+    private FreeDayTemplate freeDayTemplate;
+
+    public Company getCompany() {
+        return company;
+    }
+
+    public void setCompany(Company company) {
+        this.company = company;
+    }
+
+    public FreeDayTemplate getFreeDayTemplate() {
+        return freeDayTemplate;
+    }
+
+    public void setFreeDayTemplate(FreeDayTemplate freeDayTemplate) {
+        this.freeDayTemplate = freeDayTemplate;
     }
 
 }

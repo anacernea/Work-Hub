@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 
 @Entity
-@Table(name = "GBA_WORK_LOG")
+@Table(name = "work_log")
 @IdClass(WorkLogId.class)
 public class WorkLog implements Serializable {
 
