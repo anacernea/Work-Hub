@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Home, Calendar, Users, File, LogOut, X, ChevronRight, CheckSquare, UsersRound, BarChart2, Settings, UserCircle} from "lucide-react";
 import { useEffect, useState } from "react";
-import logo from "../assets/img/logo nou.png";
 
 export function Navbar({ collapsed, onToggle }) {
     const location = useLocation();
@@ -53,19 +52,11 @@ export function Navbar({ collapsed, onToggle }) {
                 collapsed ? "w-16" : "w-60"
             } shrink-0`}
         >
-            {/* Header: logo + close button */}
-            <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
-                {!collapsed && (
-                    <Link to="/dashboard" className="flex items-center">
-                        <img src={logo} alt="logo" className="h-8 w-auto" />
-                        <span className="sr-only">Work Hub</span>
-                    </Link>
-                )}
+            {/* Header: toggle button */}
+            <div className="flex items-center justify-end px-4 py-4 border-b border-gray-100">
                 <button
                     onClick={onToggle}
-                    className={`p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors ${
-                        collapsed ? "mx-auto" : ""
-                    }`}
+                    className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
                     title={collapsed ? "Deschide meniu" : "Închide meniu"}
                 >
                     {collapsed ? (
@@ -177,7 +168,7 @@ export function Navbar({ collapsed, onToggle }) {
                     className={`flex items-center gap-3 px-4 py-2.5 rounded-lg mx-2 w-[calc(100%-1rem)] text-gray-600 hover:bg-gray-100 hover:text-red-600 transition-colors`}
                 >
                     <LogOut className="h-5 w-5 shrink-0" />
-                    {!collapsed && <span className="text-base">Logout</span>}
+                    {!collapsed && <span className="text-base">Deconectare</span>}
                 </button>
             </div>
         </aside>

@@ -1,16 +1,14 @@
-import {useEffect, useState} from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import {Notification} from "@mantine/core";
-import {IconCheck, IconX} from "@tabler/icons-react";
-import {mainColor} from "../../utils/colorsUtils";
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Notification } from "@mantine/core";
+import { IconCheck, IconX } from "@tabler/icons-react";
+import { mainColor } from "../../utils/colorsUtils";
 
 export default function Login() {
-
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const navigate = useNavigate()
     const [message, setMessage] = useState(null);
-
 
     const handleSubmit = async e => {
         e.preventDefault()
@@ -20,9 +18,7 @@ export default function Login() {
                 `http://localhost:8080/GBALeave/api/v1/getUserByEmailAndPassword/${encodeURIComponent(email)}/${encodeURIComponent(password)}`,
                 {
                     method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                 }
             );
 
@@ -35,15 +31,10 @@ export default function Login() {
             if (user && user.userId) {
                 localStorage.setItem('user', JSON.stringify(user));
                 localStorage.setItem('token', token);
-                if(user.temporaryPassword)
-                {
-                    console.log(user.temporaryPassword);
-                    setMessage({text: 'Este recomandat sa schimbi parola temporară!', type: 'success'});
-                    setTimeout(() => {
-                        navigate('/dashboard');
-                    }, 2000);
-                }
-                else{
+                if (user.temporaryPassword) {
+                    setMessage({ text: 'Este recomandat să schimbi parola temporară!', type: 'success' });
+                    setTimeout(() => navigate('/dashboard'), 2000);
+                } else {
                     navigate('/dashboard', { replace: true });
                 }
             }
@@ -51,39 +42,32 @@ export default function Login() {
         } catch (error) {
             console.error('Eroare autentificare:', error);
             if (error.message.includes('Failed to fetch')) {
-                setMessage({text: 'Eroare la conectare la server.', type: 'error'});
+                setMessage({ text: 'Eroare la conectare la server.', type: 'error' });
             } else {
-                setMessage({text: 'Date de autentificare invalide!', type: 'error'});
+                setMessage({ text: 'Date de autentificare invalide!', type: 'error' });
             }
         }
     }
 
     useEffect(() => {
         if (message) {
-            const timer = setTimeout(() => {
-                setMessage(null);
-            }, 4000);
-
+            const timer = setTimeout(() => setMessage(null), 4000);
             return () => clearTimeout(timer);
         }
     }, [message]);
 
     return (
-        <div className="flex flex-col items-center justify-start overflow-hidden pt-16">
-           <h1
-                className="mb-8 text-center"
-                style={{
-                    fontFamily: 'Calibri, sans-serif',
-                    fontSize: '50px',
-                    color: mainColor,
-                    fontWeight: 'normal',
-                }}
+        <div className="min-h-[calc(100vh-57px)] bg-gray-50 flex flex-col items-center justify-center px-6 py-16">
+            <h1
+                className="mb-2 text-center text-5xl font-light"
+                style={{ fontFamily: 'Calibri, sans-serif', color: mainColor }}
             >
-                Work Hub
+                Concediu Plus
             </h1>
+            <p className="text-gray-500 mb-8 text-sm">Autentifică-te în contul tău</p>
 
             {message && (
-                <div className="mt-4 max-w-md w-full">
+                <div className="w-full max-w-md mb-4">
                     <Notification
                         icon={message.type === "success" ? <IconCheck size={20} /> : <IconX size={20} />}
                         color={message.type === "success" ? "teal" : "red"}
@@ -95,46 +79,49 @@ export default function Login() {
                 </div>
             )}
 
-            <section className="max-w-md w-full p-6 border rounded shadow bg-white">
-                <h2 className="text-2xl font-bold mb-6 text-center">Autentificare</h2>
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        className="border px-4 py-2 rounded"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        required
-                    />
-                    <input
-                        type="password"
-                        placeholder="Parolă"
-                        className="border px-4 py-2 rounded"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        required
-                    />
+            <div className="w-full max-w-md bg-white rounded-xl border border-gray-100 shadow-sm p-8">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Email</label>
+                        <input
+                            type="email"
+                            placeholder="adresa@email.com"
+                            className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Parolă</label>
+                        <input
+                            type="password"
+                            placeholder="••••••••"
+                            className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+
                     <button
                         type="submit"
-                        className="bg-[#a40433] text-white py-2 rounded hover:bg-[#87032a] transition"
+                        className="mt-1 bg-[#a40433] text-white py-2.5 rounded-lg font-semibold hover:bg-[#87032a] transition-colors"
                     >
-                        Loghează-te
+                        Autentifică-te
                     </button>
-
                 </form>
 
-                <button
-                    onClick={() => navigate('/change-password')}
-                    className="mt-4 text-[#a40433] underline text-sm hover:text-[#87032a] block mx-auto"
-                >
-                    Schimbă parola temporară
-                </button>
-
-
-            </section>
-
+                <div className="mt-5 pt-5 border-t border-gray-100 text-center">
+                    <button
+                        onClick={() => navigate('/change-password')}
+                        className="text-sm text-[#a40433] hover:text-[#87032a] transition-colors"
+                    >
+                        Schimbă parola temporară
+                    </button>
+                </div>
+            </div>
         </div>
-
     )
-
 }

@@ -1,10 +1,9 @@
-import {useNavigate} from "react-router-dom";
-import {useEffect, useState} from "react";
-import {Notification} from "@mantine/core";
-import {IconCheck, IconX} from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Notification } from "@mantine/core";
+import { IconCheck, IconX } from "@tabler/icons-react";
 
-export default function ChangePassword(){
-
+export default function ChangePassword() {
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [temporaryPassword, setTemporaryPassword] = useState('');
@@ -17,7 +16,7 @@ export default function ChangePassword(){
         try {
             const response = await fetch(
                 `http://localhost:8080/GBALeave/api/v1/updatePassword/${encodeURIComponent(email)}/${encodeURIComponent(temporaryPassword)}/${encodeURIComponent(newPassword)}`,
-                { method: 'PUT'}
+                { method: 'PUT' }
             );
 
             if (!response.ok) {
@@ -25,85 +24,99 @@ export default function ChangePassword(){
             }
 
             setMessage({ text: 'Parola a fost modificată!', type: 'success' });
-            setTimeout(() => {
-                navigate('/login');
-            }, 3000);
+            setTimeout(() => navigate('/login'), 3000);
 
         } catch (error) {
             console.error('Eroare:', error);
-            setMessage({text: 'Email sau parolă temporară incorectă sau parola temporară a fost deja modificată!', type: 'error'});
+            setMessage({ text: 'Email sau parolă temporară incorectă sau parola temporară a fost deja modificată!', type: 'error' });
         }
     }
 
+    useEffect(() => {
+        if (message) {
+            const timer = setTimeout(() => setMessage(null), 4000);
+            return () => clearTimeout(timer);
+        }
+    }, [message]);
+
     return (
-        <div className="flex flex-col items-center justify-start overflow-hidden pt-16">
+        <div className="min-h-[calc(100vh-57px)] bg-gray-50 flex flex-col items-center justify-center px-6 py-16">
             <h1
-                className="mb-8 text-center"
-                style={{
-                    fontFamily: 'Calibri, sans-serif',
-                    fontSize: '50px',
-                    color: '#a40433',
-                    fontWeight: 'normal',
-                }}
+                className="mb-2 text-center text-5xl font-light"
+                style={{ fontFamily: 'Calibri, sans-serif', color: '#a40433' }}
             >
-                Work Hub
+                Concediu Plus
             </h1>
+            <p className="text-gray-500 mb-8 text-sm">Setează o nouă parolă pentru contul tău</p>
 
             {message && (
-                <Notification
-                    icon={message.type === "success" ? <IconCheck size={20} /> : <IconX size={20} />}
-                    color={message.type === "success" ? "teal" : "red"}
-                    withCloseButton
-                    onClose={() => setMessage(null)}
-                >
-                    {message.text}
-                </Notification>
+                <div className="w-full max-w-md mb-4">
+                    <Notification
+                        icon={message.type === "success" ? <IconCheck size={20} /> : <IconX size={20} />}
+                        color={message.type === "success" ? "teal" : "red"}
+                        withCloseButton
+                        onClose={() => setMessage(null)}
+                    >
+                        {message.text}
+                    </Notification>
+                </div>
             )}
 
-            <section className="max-w-md w-full p-6 border rounded shadow bg-white">
-                <h2 className="text-2xl font-bold mb-6 text-center">Schimbă parola temporară</h2>
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        className="border px-4 py-2 rounded"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        required
-                    />
-                    <input
-                        type="password"
-                        placeholder="Parolă temporară"
-                        className="border px-4 py-2 rounded"
-                        value={temporaryPassword}
-                        onChange={e => setTemporaryPassword(e.target.value)}
-                        required
-                    />
-                    <input
-                        type="password"
-                        placeholder="Parolă nouă"
-                        className="border px-4 py-2 rounded"
-                        value={newPassword}
-                        onChange={e => setNewPassword(e.target.value)}
-                        required
-                    />
+            <div className="w-full max-w-md bg-white rounded-xl border border-gray-100 shadow-sm p-8">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Email</label>
+                        <input
+                            type="email"
+                            placeholder="adresa@email.com"
+                            className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Parolă temporară</label>
+                        <input
+                            type="password"
+                            placeholder="••••••••"
+                            className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
+                            value={temporaryPassword}
+                            onChange={e => setTemporaryPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Parolă nouă</label>
+                        <input
+                            type="password"
+                            placeholder="••••••••"
+                            className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
+                            value={newPassword}
+                            onChange={e => setNewPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+
                     <button
                         type="submit"
-                        className="bg-[#a40433] text-white py-2 rounded hover:bg-[#87032a] transition"
+                        className="mt-1 bg-[#a40433] text-white py-2.5 rounded-lg font-semibold hover:bg-[#87032a] transition-colors"
                     >
                         Schimbă parola
                     </button>
-
                 </form>
 
-                <button
-                    onClick={() => navigate('/login')}
-                    className="mt-4 text-[#a40433] underline text-sm hover:text-[#87032a] block mx-auto"
-                >
-                    Înapoi la pagina de autentificare
-                </button>
-            </section>
-
+                <div className="mt-5 pt-5 border-t border-gray-100 text-center">
+                    <button
+                        onClick={() => navigate('/login')}
+                        className="text-sm text-[#a40433] hover:text-[#87032a] transition-colors"
+                    >
+                        Înapoi la autentificare
+                    </button>
+                </div>
+            </div>
         </div>
     )
 }
