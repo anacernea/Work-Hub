@@ -3,9 +3,9 @@ package gba.leave.provider;
 import gba.leave.constants.UserProfile;
 import gba.leave.constants.UserStatus;
 import gba.leave.constants.WorkLogStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import gba.leave.dto.RegisterRequest;
 import gba.leave.entity.Company;
-import gba.leave.repository.CompanyRepository;
 import gba.leave.service.PasswordEncryptionService;
 import gba.leave.entity.User;
 import gba.leave.exceptions.BusinessException;
@@ -13,6 +13,7 @@ import gba.leave.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +23,6 @@ public class UserProvider
 {
     @Autowired
     UserRepository userRepository;
-
-    @Autowired
-    CompanyRepository companyRepository;
 
     PasswordEncryptionService passwordEncryptionService = new PasswordEncryptionService();
 
@@ -75,12 +73,14 @@ public class UserProvider
         userRepository.save(user);
     }
 
+    @Transactional
     public User addUser(User user)
     {
-        Company company = companyRepository.findById(1).orElseThrow(() -> new BusinessException(
-            "Nu exista compania" , "COMPANY_NOT_FOUND"));
-        user.setCompany(company);  //solutie temporara
-        user.setPassword(tempPasswordNewUsers); //deocamdata toti userii noi au aceeasi parola
+        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName(); //ia emailul adminului din sesiune
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        user.setCompany(admin.getCompany());
+        user.setPassword(tempPasswordNewUsers);
         return userRepository.save(user);
     }
     public User registerUser(RegisterRequest request)
@@ -90,6 +90,7 @@ public class UserProvider
         user.setCompany(company);
         user.setProfile(UserProfile.ADMIN);
         user.setPassword(passwordEncryptionService.encryptPassword(request.getPassword()));
+        user.setStatus(UserStatus.ACTIV);
         return userRepository.save(user);
     }
 

@@ -113,12 +113,22 @@ export default function Login() {
                     </button>
                 </form>
 
+                {/* DE MUTAT IN PROFIL
                 <div className="mt-5 pt-5 border-t border-gray-100 text-center">
                     <button
                         onClick={() => navigate('/change-password')}
                         className="text-sm text-[#a40433] hover:text-[#87032a] transition-colors"
                     >
                         Schimbă parola temporară
+                    </button>
+                </div> */}  
+
+                <div className="mt-5 pt-5 border-t border-gray-100 text-center">
+                    <button
+                        onClick={() => navigate('/register')}
+                        className="text-sm text-[#a40433] hover:text-[#87032a] transition-colors"
+                    >
+                        Nu ai un cont? Înregistrează-te
                     </button>
                 </div>
             </div>

@@ -29,7 +29,7 @@ export function Navbar({ collapsed, onToggle }) {
         localStorage.removeItem("user");
         localStorage.removeItem("token");
         setUser(null);
-        navigate("/login", { replace: true });
+        navigate("/", { replace: true });
     };
 
     const NavItem = ({ to, icon: Icon, label, active }) => (
