@@ -79,7 +79,7 @@ export default function Login() {
                     fontWeight: 'normal',
                 }}
             >
-                Global Business Associates
+                Work Hub
             </h1>
 
             {message && (

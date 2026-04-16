@@ -46,7 +46,7 @@ export default function ChangePassword(){
                     fontWeight: 'normal',
                 }}
             >
-                Global Business Associates
+                Work Hub
             </h1>
 
             {message && (

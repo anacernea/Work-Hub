@@ -56,7 +56,7 @@ export default function AdminUserDays() {
             return;
         }
         const parsedUser = JSON.parse(storedUser);
-        if (parsedUser.profile !== "ADMIN") {
+        if (parsedUser.profile !== "ADMIN" && parsedUser.profile !== "ADMIN_MANAGER") {
             navigate('/login', { replace: true });
             return;
         }

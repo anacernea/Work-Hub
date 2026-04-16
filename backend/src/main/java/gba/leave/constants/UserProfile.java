@@ -2,5 +2,7 @@ package gba.leave.constants;
 
 public enum UserProfile {
     USER,
-    ADMIN
+    ADMIN,
+    MANAGER,
+    ADMIN_MANAGER,
 }

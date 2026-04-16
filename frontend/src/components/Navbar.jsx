@@ -1,15 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import gbaLogo from "../assets/img/gba.png";
+import { Home, Calendar, Users, File, LogOut, X, ChevronRight, CheckSquare, UsersRound, BarChart2, Settings, UserCircle} from "lucide-react";
+import { useEffect, useState } from "react";
+import logo from "../assets/img/logo nou.png";
 
-export function Navbar() {
+export function Navbar({ collapsed, onToggle }) {
     const location = useLocation();
     const navigate = useNavigate();
-
     const [user, setUser] = useState(null);
-    const [adminOpen, setAdminOpen] = useState(false);
-    const closeTimer = useRef(null);
 
     useEffect(() => {
         try {
@@ -19,24 +16,15 @@ export function Navbar() {
             setUser(null);
         }
     }, [location.pathname]);
+
     if (!user) return null;
 
     const isAdmin = user.profile === "ADMIN";
+    const isManager = user.profile === "MANAGER";
+    const isAdminManager = user.profile === "ADMIN_MANAGER";
 
     const isActiveExact = (path) => location.pathname === path;
-    const isDashboardActive =
-        location.pathname === "/dashboard" || location.pathname === "/";
-    const isAdminActive = location.pathname.startsWith("/admin");
-
-    const openAdmin = () => {
-        if (closeTimer.current) clearTimeout(closeTimer.current);
-        setAdminOpen(true);
-    };
-
-    const closeAdmin = () => {
-        if (closeTimer.current) clearTimeout(closeTimer.current);
-        closeTimer.current = setTimeout(() => setAdminOpen(false), 150);
-    };
+    const isDashboardActive = location.pathname === "/dashboard" || location.pathname === "/";
 
     const handleLogout = () => {
         localStorage.removeItem("user");
@@ -45,104 +33,153 @@ export function Navbar() {
         navigate("/login", { replace: true });
     };
 
+    const NavItem = ({ to, icon: Icon, label, active }) => (
+        <Link
+            to={to}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-lg mx-2 transition-colors ${
+                active
+                    ? "bg-[#a40433] text-white font-medium"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            }`}
+        >
+            <Icon className="h-5 w-5 shrink-0" />
+            {!collapsed && <span className="text-base">{label}</span>}
+        </Link>
+    );
+
     return (
-        <nav className="bg-white border-b border-gray-200">
-            <div className="container mx-auto px-12 py-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-12">
-                        <Link to="/dashboard" className="flex items-center">
-                            <img src={gbaLogo} alt="GBA" className="h-10 w-auto" />
-                            <span className="sr-only">Global Business Associates</span>
-                        </Link>
-
-                        <div className="flex items-center gap-8">
-                            <Link
-                                to="/dashboard"
-                                className={`transition-colors ${
-                                    isDashboardActive
-                                        ? "text-[#a40433] font-medium"
-                                        : "text-gray-600 hover:text-[#a40433]"
-                                }`}
-                            >
-                                Dashboard
-                            </Link>
-
-                            <Link
-                                to="/team-calendar"
-                                className={`transition-colors ${
-                                    isActiveExact("/team-calendar")
-                                        ? "text-[#a40433] font-medium"
-                                        : "text-gray-600 hover:text-[#a40433]"
-                                }`}
-                            >
-                                Calendar Echipă
-                            </Link>
-
-                            {isAdmin && (
-                                <div
-                                    className="relative py-2"
-                                    onMouseEnter={openAdmin}
-                                    onMouseLeave={closeAdmin}
-                                >
-                                    <button
-                                        type="button"
-                                        className={`flex items-center gap-1 transition-colors ${
-                                            isAdminActive
-                                                ? "text-[#a40433] font-medium"
-                                                : "text-gray-600 hover:text-[#a40433]"
-                                        }`}
-                                        onClick={() => setAdminOpen((o) => !o)} // și click
-                                    >
-                                        Admin
-                                        <ChevronDown className="h-4 w-4" />
-                                    </button>
-
-                                    {adminOpen && (
-                                        <div className="
-                                          absolute top-full mt-2
-                                          right-0 sm:left-0 sm:right-auto
-                                          bg-white border border-gray-200 rounded-md shadow-lg py-2
-                                          min-w-[220px] z-50
-                                          max-w-[calc(100vw-2rem)]
-                                        ">
-                                            <Link
-                                                to="/admin/user-days"
-                                                className={`block px-4 py-2 transition-colors ${
-                                                    isActiveExact("/admin/user-days")
-                                                        ? "bg-[#a40433] text-white"
-                                                        : "hover:bg-gray-50 text-gray-700"
-                                                }`}
-                                                onClick={() => setAdminOpen(false)}
-                                            >
-                                                Informații zile concediu
-                                            </Link>
-
-                                            <Link
-                                                to="/admin/users"
-                                                className={`block px-4 py-2 transition-colors ${
-                                                    isActiveExact("/admin/users")
-                                                        ? "bg-[#a40433] text-white"
-                                                        : "hover:bg-gray-50 text-gray-700"
-                                                }`}
-                                                onClick={() => setAdminOpen(false)}
-                                            >
-                                                Informații angajați
-                                            </Link>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    <button
-                        className="text-gray-600 hover:text-[#a40433] transition-colors"
-                        onClick={handleLogout}
-                    >
-                        Logout
-                    </button>
-                </div>
+        <aside
+            className={`flex flex-col bg-white border-r border-gray-200 h-screen sticky top-0 transition-all duration-300 ${
+                collapsed ? "w-16" : "w-60"
+            } shrink-0`}
+        >
+            {/* Header: logo + close button */}
+            <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
+                {!collapsed && (
+                    <Link to="/dashboard" className="flex items-center">
+                        <img src={logo} alt="logo" className="h-8 w-auto" />
+                        <span className="sr-only">Work Hub</span>
+                    </Link>
+                )}
+                <button
+                    onClick={onToggle}
+                    className={`p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors ${
+                        collapsed ? "mx-auto" : ""
+                    }`}
+                    title={collapsed ? "Deschide meniu" : "Închide meniu"}
+                >
+                    {collapsed ? (
+                        <ChevronRight className="h-5 w-5" />
+                    ) : (
+                        <X className="h-5 w-5" />
+                    )}
+                </button>
             </div>
-        </nav>
+
+            {/* Navigation */}
+            <nav className="flex-1 py-3 flex flex-col gap-1 font-bold">
+                <NavItem
+                    to="/dashboard"
+                    icon={Home}
+                    label="Dashboard"
+                    active={isDashboardActive}
+                />
+                <NavItem
+                    to="/team-calendar"
+                    icon={Calendar}
+                    label="Calendar Echipă"
+                    active={isActiveExact("/team-calendar")}
+                />
+
+                {(isManager || isAdminManager) && (
+                    <>
+                        {!collapsed && (
+                            <p className="px-6 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+                                Manager
+                            </p>
+                        )}
+                        {collapsed && <div className="my-2 border-t border-gray-100" />}
+
+                        <NavItem
+                            to="/manager/approvals"
+                            icon={CheckSquare}
+                            label="Aprobări"
+                            active={isActiveExact("/manager/approvals")}
+                        />
+                        <NavItem
+                            to="/manager/team"
+                            icon={UsersRound}
+                            label="Echipă"
+                            active={isActiveExact("/manager/team")}
+                        />
+                        <NavItem
+                            to="/manager/reports"
+                            icon={BarChart2}
+                            label="Rapoarte Echipă"
+                            active={isActiveExact("/manager/reports")}
+                        />
+                    </>
+                )}
+
+                {(isAdmin || isAdminManager)&& (
+                    <>
+                        {!collapsed && (
+                            <p className="px-6 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+                                Admin
+                            </p>
+                        )}
+                        {collapsed && <div className="my-2 border-t border-gray-100" />}
+
+                        <NavItem
+                            to="/admin/user-days"
+                            icon={File}
+                            label="Zile concediu"
+                            active={isActiveExact("/admin/user-days")}
+                        />
+                        <NavItem
+                            to="/admin/users"
+                            icon={Users}
+                            label="Angajați"
+                            active={isActiveExact("/admin/users")}
+                        />
+                        <NavItem
+                            to="/admin/teams"
+                            icon={UsersRound}
+                            label="Echipe"
+                            active={isActiveExact("/admin/teams")}
+                        />
+                        <NavItem
+                            to="/admin/reports"
+                            icon={BarChart2}
+                            label="Rapoarte"
+                            active={isActiveExact("/admin/reports")}
+                        />
+                        <NavItem
+                            to="/admin/settings"
+                            icon={Settings}
+                            label="Setări"
+                            active={isActiveExact("/admin/settings")}
+                        />
+                    </>
+                )}
+            </nav>
+
+            {/* Logout */}
+            <div className="border-t border-gray-100 py-3 font-bold">
+                <NavItem
+                    to="/profile"
+                    icon={UserCircle}
+                    label="Profil"
+                    active={isActiveExact("/profile")}
+                />
+                <button
+                    onClick={handleLogout}
+                    className={`flex items-center gap-3 px-4 py-2.5 rounded-lg mx-2 w-[calc(100%-1rem)] text-gray-600 hover:bg-gray-100 hover:text-red-600 transition-colors`}
+                >
+                    <LogOut className="h-5 w-5 shrink-0" />
+                    {!collapsed && <span className="text-base">Logout</span>}
+                </button>
+            </div>
+        </aside>
     );
 }
