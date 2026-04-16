@@ -17,4 +17,9 @@ public class CompanyProvider
     {
         return companyRepository.findAll();
     }
+
+    public Company addCompany(Company company)
+    {
+        return companyRepository.save(company);
+    }
 }

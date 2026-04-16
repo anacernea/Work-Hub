@@ -1,7 +1,11 @@
 package gba.leave.provider;
 
+import gba.leave.constants.UserProfile;
 import gba.leave.constants.UserStatus;
 import gba.leave.constants.WorkLogStatus;
+import gba.leave.dto.RegisterRequest;
+import gba.leave.entity.Company;
+import gba.leave.repository.CompanyRepository;
 import gba.leave.service.PasswordEncryptionService;
 import gba.leave.entity.User;
 import gba.leave.exceptions.BusinessException;
@@ -18,6 +22,9 @@ public class UserProvider
 {
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    CompanyRepository companyRepository;
 
     PasswordEncryptionService passwordEncryptionService = new PasswordEncryptionService();
 
@@ -70,9 +77,22 @@ public class UserProvider
 
     public User addUser(User user)
     {
+        Company company = companyRepository.findById(1).orElseThrow(() -> new BusinessException(
+            "Nu exista compania" , "COMPANY_NOT_FOUND"));
+        user.setCompany(company);  //solutie temporara
         user.setPassword(tempPasswordNewUsers); //deocamdata toti userii noi au aceeasi parola
         return userRepository.save(user);
     }
+    public User registerUser(RegisterRequest request)
+    {
+        Company company = request.getCompany();
+        User user = request.getUser();
+        user.setCompany(company);
+        user.setProfile(UserProfile.ADMIN);
+        user.setPassword(passwordEncryptionService.encryptPassword(request.getPassword()));
+        return userRepository.save(user);
+    }
+
 
     public User updateUser(Integer userId, User user)
     {

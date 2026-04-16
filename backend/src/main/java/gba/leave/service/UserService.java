@@ -1,6 +1,7 @@
 package gba.leave.service;
 
 import gba.leave.constants.UserStatus;
+import gba.leave.dto.RegisterRequest;
 import gba.leave.entity.User;
 import gba.leave.provider.UserProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,9 @@ public class UserService
     public User addUser(User user)
     {
         return userProvider.addUser(user);
+    }
+    public User registerUser(RegisterRequest request) {
+        return userProvider.registerUser(request);
     }
     public User updateUser(Integer userId, User user) {
         return userProvider.updateUser(userId, user);

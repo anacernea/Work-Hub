@@ -17,4 +17,9 @@ public class CompanyService
     {
         return companyProvider.getCompanies();
     }
+
+    public Company addCompany(Company company)
+        {
+        return companyProvider.addCompany(company);
+        }
 }

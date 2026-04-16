@@ -34,7 +34,7 @@ export function PublicNavbar() {
                                     : "text-gray-600 hover:text-[#a40433]"
                             }`}
                         >
-                            Înregistrare
+                            Înregistrare organizație
                         </Link>
                     </div>
                 </div>

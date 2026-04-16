@@ -39,11 +39,11 @@ public class User implements Serializable
     private UserProfile profile;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "employment_type", nullable = false)
+    @Column(name = "employment_type")
     private UserEmploymentType employmentType;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     private UserStatus status;
 
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
