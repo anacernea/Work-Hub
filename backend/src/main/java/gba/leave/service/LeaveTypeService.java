@@ -38,8 +38,13 @@ public class LeaveTypeService {
         return leaveTypeProvider.getLeaveTypesByRequiresTrackingTrue();
     }
 
-    public List<LeaveType> addLeaveTypesForCompany(Company company)
+    public LeaveType addLeaveType(LeaveType leaveType)
     {
-        return leaveTypeProvider.addLeaveTypesForCompany(company, leaveTypeTemplateService.getLeaveTypeTemplates());
+        return leaveTypeProvider.addLeaveType(leaveType);
+    }
+
+    public List<LeaveType> addDefaultLeaveTypesForCompany(Company company)
+    {
+        return leaveTypeProvider.addDefaultLeaveTypesForCompany(company, leaveTypeTemplateService.getLeaveTypeTemplates());
     }
 }

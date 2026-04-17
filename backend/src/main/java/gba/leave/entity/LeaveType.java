@@ -22,9 +22,8 @@ public class LeaveType implements Serializable
     @Column(name = "default_days")
     private Integer defaultDays;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "code", unique = true)
-    private LeaveTypeCode code;
+    @Column(name = "code")
+    private String code;
 
     @Column(name = "requires_tracking", nullable = false)
     private Boolean requiresTracking;
@@ -63,11 +62,11 @@ public class LeaveType implements Serializable
         this.defaultDays = defaultDays;
     }
 
-    public LeaveTypeCode getCode() {
+    public String getCode() {
         return code;
     }
 
-    public void setCode(LeaveTypeCode code) {
+    public void setCode(String code) {
         this.code = code;
     }
 

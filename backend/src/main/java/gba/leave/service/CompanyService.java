@@ -38,8 +38,8 @@ public class CompanyService
         Company savedCompany = companyProvider.addCompany(request.getCompany());
         request.setCompany(savedCompany);
         userService.registerUser(request);
-        freeDayService.addFreeDaysForCompany(savedCompany);
-        leaveTypeService.addLeaveTypesForCompany(savedCompany);
+        freeDayService.addDefaultFreeDaysForCompany(savedCompany);
+        leaveTypeService.addDefaultLeaveTypesForCompany(savedCompany);
         companySettingsService.addCompanySettingsForCompany(savedCompany);
         return savedCompany;
     }

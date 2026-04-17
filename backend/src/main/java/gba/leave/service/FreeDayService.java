@@ -24,8 +24,12 @@ public class FreeDayService {
         return freeDayProvider.getFreeDays();
     }
 
-    public List<FreeDay> addFreeDaysForCompany(Company company)
+    public FreeDay addFreeDay(FreeDay freeDay)
     {
-        return freeDayProvider.addFreeDaysForCompany(company, freeDayTemplateService.getFreeDayTemplates());
+        return freeDayProvider.addFreeDay(freeDay);
+    }
+    public List<FreeDay> addDefaultFreeDaysForCompany(Company company)
+    {
+        return freeDayProvider.addDefaultFreeDaysForCompany(company, freeDayTemplateService.getFreeDayTemplates());
     }
 }
