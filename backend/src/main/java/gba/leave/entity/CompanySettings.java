@@ -19,11 +19,11 @@ public class CompanySettings implements Serializable
     @JoinColumn(name = "company_id")
     private Company company;
 
-    @Column(name = "calendar_visibility_scope")
-    private String calendarVisibilityScope;
+    @Column(name = "calendar_visible_for_everyone")
+    private Boolean calendarVisibleForEveryone;
 
-    @Column(name = "default_leave_approval_flow")
-    private String defaultLeaveApprovalFlow;
+    @Column(name = "manager_leave_approval_flow")
+    private Boolean managerLeaveApprovalFlow;
 
     public Integer getCompanyId() {
         return companyId;
@@ -41,19 +41,19 @@ public class CompanySettings implements Serializable
         this.company = company;
     }
 
-    public String getCalendarVisibilityScope() {
-        return calendarVisibilityScope;
+    public Boolean getCalendarVisibleForEveryone() {
+        return calendarVisibleForEveryone;
     }
 
-    public void setCalendarVisibilityScope(String calendarVisibilityScope) {
-        this.calendarVisibilityScope = calendarVisibilityScope;
+    public void setCalendarVisibleForEveryone(Boolean calendarVisibleForEveryone) {
+        this.calendarVisibleForEveryone = calendarVisibleForEveryone;
     }
 
-    public String getDefaultLeaveApprovalFlow() {
-        return defaultLeaveApprovalFlow;
+    public Boolean getManagerLeaveApprovalFlow() {
+        return managerLeaveApprovalFlow;
     }
 
-    public void setDefaultLeaveApprovalFlow(String defaultLeaveApprovalFlow) {
-        this.defaultLeaveApprovalFlow = defaultLeaveApprovalFlow;
+    public void setManagerLeaveApprovalFlow(Boolean managerLeaveApprovalFlow) {
+        this.managerLeaveApprovalFlow = managerLeaveApprovalFlow;
     }
 }

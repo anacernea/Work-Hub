@@ -59,7 +59,7 @@ function AppLayout() {
                     </main>
 
                     <footer className="bg-gray-100 py-4 text-center text-sm text-gray-600">
-                        &copy; 2026 Concediu Plus. Toate drepturile rezervate.
+                        Concediu Plus &copy; 2026 
                     </footer>
                 </div>
             </div>

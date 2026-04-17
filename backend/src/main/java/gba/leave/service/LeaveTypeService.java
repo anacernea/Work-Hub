@@ -1,6 +1,7 @@
 package gba.leave.service;
 
 import gba.leave.constants.LeaveTypeCode;
+import gba.leave.entity.Company;
 import gba.leave.entity.LeaveType;
 import gba.leave.provider.LeaveTypeProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,9 @@ public class LeaveTypeService {
 
     @Autowired
     private LeaveTypeProvider leaveTypeProvider;
+
+    @Autowired
+    private LeaveTypeTemplateService leaveTypeTemplateService;
 
     public List<LeaveType> getLeaveTypes()
     {
@@ -32,5 +36,10 @@ public class LeaveTypeService {
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()
     {
         return leaveTypeProvider.getLeaveTypesByRequiresTrackingTrue();
+    }
+
+    public List<LeaveType> addLeaveTypesForCompany(Company company)
+    {
+        return leaveTypeProvider.addLeaveTypesForCompany(company, leaveTypeTemplateService.getLeaveTypeTemplates());
     }
 }

@@ -22,6 +22,16 @@ public class FreeDay implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate date;
 
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "free_day_template_id")
+    private FreeDayTemplate freeDayTemplate;
+
     public LocalDate getDate() {
         return date;
     }
@@ -46,16 +56,6 @@ public class FreeDay implements Serializable {
     public void setName(String name) {
         this.name = name;
     }
-
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_id")
-    private Company company;
-
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "free_day_template_id")
-    private FreeDayTemplate freeDayTemplate;
 
     public Company getCompany() {
         return company;
