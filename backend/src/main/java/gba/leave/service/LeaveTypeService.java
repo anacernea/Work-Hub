@@ -47,4 +47,8 @@ public class LeaveTypeService {
     {
         return leaveTypeProvider.addDefaultLeaveTypesForCompany(company, leaveTypeTemplateService.getLeaveTypeTemplates());
     }
+    public LeaveType updateLeaveType(Integer leaveTypeId, LeaveType leaveType)
+        {
+        return leaveTypeProvider.updateLeaveType(leaveTypeId, leaveType);
+        }
 }

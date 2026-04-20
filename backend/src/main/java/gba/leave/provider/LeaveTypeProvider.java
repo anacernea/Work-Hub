@@ -1,6 +1,7 @@
 package gba.leave.provider;
 
 import gba.leave.constants.LeaveTypeCode;
+import gba.leave.constants.LeaveTypeStatus;
 import gba.leave.entity.Company;
 import gba.leave.entity.LeaveType;
 import gba.leave.entity.LeaveTypeTemplate;
@@ -13,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -26,7 +28,10 @@ public class LeaveTypeProvider {
 
     public List<LeaveType> getLeaveTypes()
     {
-        return leaveTypeRepository.findAll();
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return leaveTypeRepository.findByCompany(user.getCompany());
+        //return leaveTypeRepository.findAll();
     }
 
     public LeaveType getLeaveTypeById(Integer leaveTypeId)
@@ -66,9 +71,30 @@ public class LeaveTypeProvider {
             leaveType.setRequiresTracking(template.getRequiresTracking());
             leaveType.setCompany(company);
             leaveType.setLeaveTypeTemplate(template);
+            leaveType.setStatus(LeaveTypeStatus.ACTIV);
             return leaveType;
         }).collect(Collectors.toList());
 
         return leaveTypeRepository.saveAll(leaveTypes);
+    }
+
+    public LeaveType updateLeaveType(Integer leaveTypeId, LeaveType leaveType)
+    {
+        Optional<LeaveType> leaveTypeOptional = leaveTypeRepository.findById(leaveTypeId);
+        if(leaveTypeOptional.isPresent())
+        {
+            LeaveType oldLeaveType = leaveTypeOptional.get();
+            oldLeaveType.setName(leaveType.getName());
+            oldLeaveType.setDefaultDays(leaveType.getDefaultDays());
+            oldLeaveType.setRequiresTracking(leaveType.getRequiresTracking());
+            oldLeaveType.setCompany(leaveType.getCompany());
+            oldLeaveType.setLeaveTypeTemplate(null);
+            oldLeaveType.setStatus(leaveType.getStatus());
+            return leaveTypeRepository.save(oldLeaveType);
+        }
+        else
+        {
+            throw new BusinessException("LeaveType not found", "LeaveType_NOT_FOUND");
+        }
     }
 }

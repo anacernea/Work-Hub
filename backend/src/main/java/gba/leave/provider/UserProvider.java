@@ -113,7 +113,6 @@ public class UserProvider
         {
             throw new BusinessException("User not found", "USER_NOT_FOUND");
         }
-
     }
 
     public void deleteUser(Integer userId)

@@ -9,6 +9,7 @@ import gba.leave.entity.WorkLog;
 import gba.leave.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +34,7 @@ public class LeaveController {
     private WorkLogService workLogService;
 
 
+    //free days
     @GetMapping("/getFreeDays")
     @ResponseStatus(HttpStatus.OK)
     public List<FreeDay> getFreeDays()
@@ -40,6 +42,30 @@ public class LeaveController {
         return freeDayService.getFreeDays();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/addFreeDay")
+    @ResponseStatus(HttpStatus.CREATED)
+    public FreeDay addFreeDay(@RequestBody FreeDay freeDay) {
+        return freeDayService.addFreeDay(freeDay);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateFreeDay/{freeDayId}")
+    @ResponseStatus(HttpStatus.OK)
+    public FreeDay updateFreeDay(@PathVariable("freeDayId") Integer freeDayId, @RequestBody FreeDay freeDay)
+    {
+        return freeDayService.updateFreeDay(freeDayId, freeDay);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/deleteFreeDay/{freeDayId}")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteFreeDay(@PathVariable("freeDayId") Integer freeDayId)
+    {
+        freeDayService.deleteFreeDay(freeDayId);
+    }
+
+    //leave types
     @GetMapping("/getLeaveTypes")
     @ResponseStatus(HttpStatus.OK)
     public List<LeaveType> getLeaveTypes()
@@ -54,6 +80,23 @@ public class LeaveController {
         return leaveTypeService.getLeaveTypesByRequiresTrackingTrue();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/addLeaveType")
+    @ResponseStatus(HttpStatus.CREATED)
+    public LeaveType addLeaveType(@RequestBody LeaveType leaveType) {
+        return leaveTypeService.addLeaveType(leaveType);
+    }
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateLeaveType/{leaveTypeId}")
+    @ResponseStatus(HttpStatus.OK)
+    public LeaveType updateLeaveType(@PathVariable("leaveTypeId") Integer leaveTypeId, @RequestBody LeaveType leaveType)
+    {
+        return leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
+    }
+
+    //leave requests
     @GetMapping("/getLeaveRequestsByUserId/{userId}")
     @ResponseStatus(HttpStatus.OK)
     public List<LeaveRequest> getLeaveRequestsByUserId(@PathVariable("userId") Integer userId)

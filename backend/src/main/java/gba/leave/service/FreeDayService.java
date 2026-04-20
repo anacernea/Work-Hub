@@ -32,4 +32,14 @@ public class FreeDayService {
     {
         return freeDayProvider.addDefaultFreeDaysForCompany(company, freeDayTemplateService.getFreeDayTemplates());
     }
+
+    public FreeDay updateFreeDay(Integer freeDayId, FreeDay freeDay)
+    {
+        return freeDayProvider.updateFreeDay(freeDayId, freeDay);
+    }
+
+    public void deleteFreeDay(Integer freeDayId)
+    {
+        freeDayProvider.deleteFreeDay(freeDayId);
+    }
 }

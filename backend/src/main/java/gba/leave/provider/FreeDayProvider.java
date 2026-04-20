@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,8 +24,12 @@ public class FreeDayProvider {
     @Autowired
     UserRepository userRepository;
 
-    public List<FreeDay> getFreeDays(){
-        return freeDayRepository.findAll();
+    public List<FreeDay> getFreeDays()
+    {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return freeDayRepository.findByCompany(user.getCompany());
+        //return freeDayRepository.findAll();
     }
 
     public FreeDay addFreeDay(FreeDay freeDay)
@@ -36,6 +41,28 @@ public class FreeDayProvider {
         freeDay.setFreeDayTemplate(null);
 
         return freeDayRepository.save(freeDay);
+    }
+
+    public FreeDay updateFreeDay(Integer freeDayId, FreeDay freeDay)
+    {
+        Optional<FreeDay> freeDayOptional = freeDayRepository.findById(freeDayId);
+        if (freeDayOptional.isPresent())
+        {
+            FreeDay oldFreeDay = freeDayOptional.get();
+            oldFreeDay.setName(freeDay.getName());
+            oldFreeDay.setDate(freeDay.getDate());
+            oldFreeDay.setFreeDayTemplate(null);
+            return freeDayRepository.save(oldFreeDay);
+        }
+        else
+        {
+            throw new BusinessException("FreeDay not found", "FREE_DAY_NOT_FOUND");
+        }
+    }
+
+    public void deleteFreeDay(Integer freeDayId)
+    {
+        freeDayRepository.deleteById(freeDayId);
     }
 
     public List<FreeDay> addDefaultFreeDaysForCompany(Company company, List<FreeDayTemplate> templates)

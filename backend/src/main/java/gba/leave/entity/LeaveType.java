@@ -2,6 +2,7 @@ package gba.leave.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import gba.leave.constants.LeaveTypeCode;
+import gba.leave.constants.LeaveTypeStatus;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -27,6 +28,9 @@ public class LeaveType implements Serializable
 
     @Column(name = "requires_tracking", nullable = false)
     private Boolean requiresTracking;
+
+    @Column(name = "status", nullable = false)
+    private LeaveTypeStatus status;
 
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
@@ -92,5 +96,13 @@ public class LeaveType implements Serializable
 
     public void setLeaveTypeTemplate(LeaveTypeTemplate leaveTypeTemplate) {
         this.leaveTypeTemplate = leaveTypeTemplate;
+    }
+
+    public LeaveTypeStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(LeaveTypeStatus status) {
+        this.status = status;
     }
 }
