@@ -1,5 +1,6 @@
 package gba.leave.service;
 
+import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.provider.UserLeaveBalanceProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +19,8 @@ public class UserLeaveBalanceService
         return userLeaveBalanceProvider.getUserLeaveBalances();
     }
 
-    public UserLeaveBalance addUserLeaveBalance(UserLeaveBalance userLeaveBalance)
+    public List<UserLeaveBalance> addUserLeaveBalancesForUser(User user)
     {
-        return userLeaveBalanceProvider.addUserLeaveBalance(userLeaveBalance);
+        return userLeaveBalanceProvider.addUserLeaveBalancesForUser(user);
     }
 }

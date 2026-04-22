@@ -6,8 +6,10 @@ import gba.leave.constants.WorkLogStatus;
 import gba.leave.dto.LoginResponse;
 import gba.leave.entity.User;
 import gba.leave.entity.UserDays;
+import gba.leave.entity.UserLeaveBalance;
 import gba.leave.entity.WorkLog;
 import gba.leave.service.UserDaysService;
+import gba.leave.service.UserLeaveBalanceService;
 import gba.leave.service.UserService;
 import gba.leave.service.WorkLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +38,9 @@ public class UserController
 
     @Autowired
     WorkLogService workLogService;
+
+    @Autowired
+    UserLeaveBalanceService userLeaveBalanceService;
 
     @Autowired
     JwtUtil jwtUtil;
@@ -156,8 +161,9 @@ public class UserController
     public User addUser(@RequestBody User user)
     {
         User savedUser = userService.addUser(user);
-        userDaysService.addUserDaysForYearForUser(LocalDate.now().getYear(), savedUser);
-        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
+        //userDaysService.addUserDaysForYearForUser(LocalDate.now().getYear(), savedUser);
+        userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
+        //workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
         return savedUser;
     }
 
