@@ -27,7 +27,7 @@ export default function AdminSettings() {
     const [ltLoading, setLtLoading] = useState(false);
     const [ltModal, setLtModal] = useState(false);
     const [editingLt, setEditingLt] = useState(null);
-    const [ltForm, setLtForm] = useState({ name: "", defaultDays: "", code: "", requiresTracking: true, status: "ACTIV" });
+    const [ltForm, setLtForm] = useState({ name: "", defaultDays: "", code: "", requiresTracking: true, allowsCarryover: false, carryoverExpirationMonths: "", allowsNegativeBalance: false, status: "ACTIV" });
     const [ltError, setLtError] = useState("");
 
     // free days
@@ -103,7 +103,7 @@ export default function AdminSettings() {
     // leave types
     const openAddLt = () => {
         setEditingLt(null);
-        setLtForm({ name: "", defaultDays: "", code: "", requiresTracking: true, status: "ACTIV" });
+        setLtForm({ name: "", defaultDays: "", code: "", requiresTracking: true, allowsCarryover: false, carryoverExpirationMonths: "", allowsNegativeBalance: false, status: "ACTIV" });
         setLtError("");
         setLtModal(true);
     };
@@ -115,6 +115,9 @@ export default function AdminSettings() {
             defaultDays: lt.defaultDays ?? "",
             code: lt.code ?? "",
             requiresTracking: lt.requiresTracking ?? true,
+            allowsCarryover: lt.allowsCarryover ?? false,
+            carryoverExpirationMonths: lt.carryoverExpirationMonths ?? "",
+            allowsNegativeBalance: lt.allowsNegativeBalance ?? false,
             status: lt.status ?? "ACTIV",
         });
         setLtError("");
@@ -134,6 +137,9 @@ export default function AdminSettings() {
                 defaultDays: ltForm.defaultDays !== "" ? Number(ltForm.defaultDays) : null,
                 code: ltForm.code.trim(),
                 requiresTracking: ltForm.requiresTracking,
+                allowsCarryover: ltForm.allowsCarryover,
+                carryoverExpirationMonths: ltForm.allowsCarryover && ltForm.carryoverExpirationMonths !== "" ? Number(ltForm.carryoverExpirationMonths) : null,
+                allowsNegativeBalance: ltForm.allowsNegativeBalance,
                 status: ltForm.status,
                 company: { companyId },
             };
@@ -209,6 +215,8 @@ export default function AdminSettings() {
         ...lt,
         statusLabel: (lt.status ?? "").toLowerCase(),
         requiresTrackingLabel: lt.requiresTracking ? "Da" : "Nu",
+        allowsCarryoverLabel: lt.allowsCarryover ? "Da" : "Nu",
+        allowsNegativeBalanceLabel: lt.allowsNegativeBalance ? "Da" : "Nu",
     })), [leaveTypes]);
 
     const fdRecords = useMemo(() => freeDays.map((fd) => ({
@@ -324,9 +332,11 @@ export default function AdminSettings() {
                                 columns={[
                                     { accessor: "leaveTypeId", title: "Id", width: 70 },
                                     { accessor: "name", title: "Nume" },
-                                    { accessor: "code", title: "Cod", width: 180 },
                                     { accessor: "defaultDays", title: "Zile implicite", width: 130 },
                                     { accessor: "requiresTrackingLabel", title: "Urmărire zile", width: 130 },
+                                    { accessor: "allowsCarryoverLabel", title: "Reportare zile", width: 130 },
+                                    { accessor: "carryoverExpirationMonths", title: "Luni reportare", width: 170, render: (r) => r.allowsCarryover ? (r.carryoverExpirationMonths ?? "-") : "-" },
+                                    { accessor: "allowsNegativeBalanceLabel", title: "Sold negativ", width: 120 },
                                     { accessor: "statusLabel", title: "Status", width: 110 },
                                     {
                                         accessor: "actions",
@@ -457,28 +467,16 @@ export default function AdminSettings() {
                                         required
                                     />
                                 </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-900 mb-1">Cod</label>
-                                        <input
-                                            type="text"
-                                            placeholder="Ex: CO"
-                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                            value={ltForm.code}
-                                            onChange={(e) => setLtForm((f) => ({ ...f, code: e.target.value }))}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-900 mb-1">Zile implicite</label>
-                                        <input
-                                            type="number"
-                                            min={0}
-                                            placeholder="21"
-                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                            value={ltForm.defaultDays}
-                                            onChange={(e) => setLtForm((f) => ({ ...f, defaultDays: e.target.value }))}
-                                        />
-                                    </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-900 mb-1">Zile implicite</label>
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        placeholder="21"
+                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                        value={ltForm.defaultDays}
+                                        onChange={(e) => setLtForm((f) => ({ ...f, defaultDays: e.target.value }))}
+                                    />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
@@ -506,6 +504,46 @@ export default function AdminSettings() {
                                             ]}
                                             value={ltForm.status}
                                             onChange={(v) => setLtForm((f) => ({ ...f, status: v }))}
+                                            allowDeselect={false}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">Reportare zile</label>
+                                        <Select
+                                            data={[
+                                                { value: "true", label: "Da" },
+                                                { value: "false", label: "Nu" },
+                                            ]}
+                                            value={ltForm.allowsCarryover ? "true" : "false"}
+                                            onChange={(v) => setLtForm((f) => ({ ...f, allowsCarryover: v === "true", carryoverExpirationMonths: v === "true" ? f.carryoverExpirationMonths : "" }))}
+                                            allowDeselect={false}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">Luni reportare</label>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            placeholder="Ex: 3"
+                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 disabled:bg-gray-100 disabled:text-gray-400"
+                                            value={ltForm.carryoverExpirationMonths}
+                                            onChange={(e) => setLtForm((f) => ({ ...f, carryoverExpirationMonths: e.target.value }))}
+                                            disabled={!ltForm.allowsCarryover}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">Sold negativ</label>
+                                        <Select
+                                            data={[
+                                                { value: "true", label: "Da" },
+                                                { value: "false", label: "Nu" },
+                                            ]}
+                                            value={ltForm.allowsNegativeBalance ? "true" : "false"}
+                                            onChange={(v) => setLtForm((f) => ({ ...f, allowsNegativeBalance: v === "true" }))}
                                             allowDeselect={false}
                                         />
                                     </div>

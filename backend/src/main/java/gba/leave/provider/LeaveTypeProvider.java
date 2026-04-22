@@ -1,6 +1,5 @@
 package gba.leave.provider;
 
-import gba.leave.constants.LeaveTypeCode;
 import gba.leave.constants.LeaveTypeStatus;
 import gba.leave.entity.Company;
 import gba.leave.entity.LeaveType;
@@ -46,11 +45,6 @@ public class LeaveTypeProvider {
 
     }
 
-    public LeaveType getLeaveTypeByCode(LeaveTypeCode code)
-    {
-        return leaveTypeRepository.findByCode(code);
-    }
-
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()
     {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -75,8 +69,10 @@ public class LeaveTypeProvider {
             LeaveType leaveType = new LeaveType();
             leaveType.setName(template.getName());
             leaveType.setDefaultDays(template.getDefaultDays());
-            leaveType.setCode(template.getCode().toString());
             leaveType.setRequiresTracking(template.getRequiresTracking());
+            leaveType.setAllowsCarryover(template.getAllowsCarryover());
+            leaveType.setCarryoverExpirationMonths(template.getCarryoverExpirationMonths());
+            leaveType.setAllowsNegativeBalance(template.getAllowsNegativeBalance());
             leaveType.setCompany(company);
             leaveType.setLeaveTypeTemplate(template);
             leaveType.setStatus(LeaveTypeStatus.ACTIV);
@@ -95,6 +91,9 @@ public class LeaveTypeProvider {
             oldLeaveType.setName(leaveType.getName());
             oldLeaveType.setDefaultDays(leaveType.getDefaultDays());
             oldLeaveType.setRequiresTracking(leaveType.getRequiresTracking());
+            oldLeaveType.setAllowsCarryover(leaveType.getAllowsCarryover());
+            oldLeaveType.setCarryoverExpirationMonths(leaveType.getCarryoverExpirationMonths());
+            oldLeaveType.setAllowsNegativeBalance(leaveType.getAllowsNegativeBalance());
             oldLeaveType.setCompany(leaveType.getCompany());
             oldLeaveType.setLeaveTypeTemplate(null);
             oldLeaveType.setStatus(leaveType.getStatus());

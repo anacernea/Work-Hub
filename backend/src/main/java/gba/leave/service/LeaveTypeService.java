@@ -1,6 +1,5 @@
 package gba.leave.service;
 
-import gba.leave.constants.LeaveTypeCode;
 import gba.leave.entity.Company;
 import gba.leave.entity.LeaveType;
 import gba.leave.provider.LeaveTypeProvider;
@@ -28,11 +27,6 @@ public class LeaveTypeService {
     public LeaveType getLeaveTypeById(Integer leaveTypeId)
     {
         return leaveTypeProvider.getLeaveTypeById(leaveTypeId);
-    }
-
-    public LeaveType getLeaveTypeByCode(LeaveTypeCode code)
-    {
-        return leaveTypeProvider.getLeaveTypeByCode(code);
     }
 
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()

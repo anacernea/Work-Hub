@@ -1,7 +1,5 @@
 package gba.leave.entity;
 
-import gba.leave.constants.LeaveTypeCode;
-
 import javax.persistence.*;
 import java.io.Serializable;
 
@@ -20,12 +18,17 @@ public class LeaveTypeTemplate implements Serializable
     @Column(name = "default_days")
     private Integer defaultDays;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "code")
-    private LeaveTypeCode code;
-
     @Column(name = "requires_tracking")
     private Boolean requiresTracking;
+
+    @Column(name = "allows_carryover")
+    private Boolean allowsCarryover;
+
+    @Column(name = "carryover_expiration_months")
+    private Integer carryoverExpirationMonths;
+
+    @Column(name = "allows_negative_balance")
+    private Boolean allowsNegativeBalance;
 
     public Integer getLeaveTypeTemplateId() {
         return leaveTypeTemplateId;
@@ -51,19 +54,35 @@ public class LeaveTypeTemplate implements Serializable
         this.defaultDays = defaultDays;
     }
 
-    public LeaveTypeCode getCode() {
-        return code;
-    }
-
-    public void setCode(LeaveTypeCode code) {
-        this.code = code;
-    }
-
     public Boolean getRequiresTracking() {
         return requiresTracking;
     }
 
     public void setRequiresTracking(Boolean requiresTracking) {
         this.requiresTracking = requiresTracking;
+    }
+
+    public Boolean getAllowsCarryover() {
+        return allowsCarryover;
+    }
+
+    public void setAllowsCarryover(Boolean allowsCarryover) {
+        this.allowsCarryover = allowsCarryover;
+    }
+
+    public Integer getCarryoverExpirationMonths() {
+        return carryoverExpirationMonths;
+    }
+
+    public void setCarryoverExpirationMonths(Integer carryoverExpirationMonths) {
+        this.carryoverExpirationMonths = carryoverExpirationMonths;
+    }
+
+    public Boolean getAllowsNegativeBalance() {
+        return allowsNegativeBalance;
+    }
+
+    public void setAllowsNegativeBalance(Boolean allowsNegativeBalance) {
+        this.allowsNegativeBalance = allowsNegativeBalance;
     }
 }

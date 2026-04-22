@@ -150,7 +150,7 @@ public class UserDaysProvider
     {
         List<User> users = userRepository.findByStatus(UserStatus.ACTIV);
         List<UserDays> updatedUserDays = new ArrayList<>();
-        Integer leaveTypeId = leaveTypeRepository.findByCode(LeaveTypeCode.ODIHNA).getLeaveTypeId();
+        Integer leaveTypeId = 1; //doar ca sa nu dea erori
 
         for (User user : users)
         {

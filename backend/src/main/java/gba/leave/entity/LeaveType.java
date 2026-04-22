@@ -1,7 +1,6 @@
 package gba.leave.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import gba.leave.constants.LeaveTypeCode;
 import gba.leave.constants.LeaveTypeStatus;
 
 import javax.persistence.*;
@@ -23,11 +22,17 @@ public class LeaveType implements Serializable
     @Column(name = "default_days")
     private Integer defaultDays;
 
-    @Column(name = "code")
-    private String code;
-
     @Column(name = "requires_tracking", nullable = false)
     private Boolean requiresTracking;
+
+    @Column(name = "allows_carryover")
+    private Boolean allowsCarryover;
+
+    @Column(name = "carryover_expiration_months")
+    private Integer carryoverExpirationMonths;
+
+    @Column(name = "allows_negative_balance")
+    private Boolean allowsNegativeBalance;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -67,14 +72,6 @@ public class LeaveType implements Serializable
         this.defaultDays = defaultDays;
     }
 
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
     public Boolean getRequiresTracking() {
         return requiresTracking;
     }
@@ -105,5 +102,29 @@ public class LeaveType implements Serializable
 
     public void setStatus(LeaveTypeStatus status) {
         this.status = status;
+    }
+
+    public Boolean getAllowsCarryover() {
+        return allowsCarryover;
+    }
+
+    public void setAllowsCarryover(Boolean allowsCarryover) {
+        this.allowsCarryover = allowsCarryover;
+    }
+
+    public Integer getCarryoverExpirationMonths() {
+        return carryoverExpirationMonths;
+    }
+
+    public void setCarryoverExpirationMonths(Integer carryoverExpirationMonths) {
+        this.carryoverExpirationMonths = carryoverExpirationMonths;
+    }
+
+    public Boolean getAllowsNegativeBalance() {
+        return allowsNegativeBalance;
+    }
+
+    public void setAllowsNegativeBalance(Boolean allowsNegativeBalance) {
+        this.allowsNegativeBalance = allowsNegativeBalance;
     }
 }
