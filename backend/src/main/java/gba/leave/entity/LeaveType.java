@@ -29,6 +29,7 @@ public class LeaveType implements Serializable
     @Column(name = "requires_tracking", nullable = false)
     private Boolean requiresTracking;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private LeaveTypeStatus status;
 

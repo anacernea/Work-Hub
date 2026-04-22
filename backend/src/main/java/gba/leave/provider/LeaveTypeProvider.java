@@ -31,7 +31,13 @@ public class LeaveTypeProvider {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return leaveTypeRepository.findByCompany(user.getCompany());
-        //return leaveTypeRepository.findAll();
+    }
+
+    public List<LeaveType> getActiveLeaveTypes()
+    {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return leaveTypeRepository.findByCompanyAndStatus(user.getCompany(), LeaveTypeStatus.ACTIV);
     }
 
     public LeaveType getLeaveTypeById(Integer leaveTypeId)
@@ -47,7 +53,9 @@ public class LeaveTypeProvider {
 
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()
     {
-        return leaveTypeRepository.findByRequiresTrackingTrue();
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return leaveTypeRepository.findByCompanyAndRequiresTracking(user.getCompany(),  true);
     }
 
     public LeaveType addLeaveType(LeaveType leaveType)

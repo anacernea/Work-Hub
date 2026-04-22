@@ -45,4 +45,20 @@ public class CompanyController {
     public CompanySettings getCompanySettingsByCompanyId(@PathVariable("companyId") Integer companyId) {
         return companySettingsService.getCompanySettingsByCompanyId(companyId);
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateCalendarVisibleForEveryone/{companyId}/{value}")
+    @ResponseStatus(HttpStatus.OK)
+    public CompanySettings updateCalendarVisibleForEveryone(@PathVariable("companyId") Integer companyId, @PathVariable("value") Boolean value)
+    {
+        return companySettingsService.updateCalendarVisibleForEveryone(companyId, value);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateManagerLeaveApprovalFlow/{companyId}/{value}")
+    @ResponseStatus(HttpStatus.OK)
+    public CompanySettings updateManagerLeaveApprovalFlow(@PathVariable("companyId") Integer companyId, @PathVariable("value") Boolean value)
+    {
+        return companySettingsService.updateManagerLeaveApprovalFlow(companyId, value);
+    }
 }

@@ -73,6 +73,10 @@ public class LeaveController {
         return leaveTypeService.getLeaveTypes();
     }
 
+    @GetMapping("/getActiveLeaveTypes")
+    @ResponseStatus(HttpStatus.OK)
+    public List<LeaveType> getActiveLeaveTypes(){return leaveTypeService.getActiveLeaveTypes();}
+
     @GetMapping("/getLeaveTypesByRequiresTrackingTrue")
     @ResponseStatus(HttpStatus.OK)
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()

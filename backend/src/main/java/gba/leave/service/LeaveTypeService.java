@@ -23,6 +23,8 @@ public class LeaveTypeService {
         return leaveTypeProvider.getLeaveTypes();
     }
 
+    public List<LeaveType> getActiveLeaveTypes(){return leaveTypeProvider.getActiveLeaveTypes();}
+
     public LeaveType getLeaveTypeById(Integer leaveTypeId)
     {
         return leaveTypeProvider.getLeaveTypeById(leaveTypeId);

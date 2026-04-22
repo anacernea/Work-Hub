@@ -17,6 +17,16 @@ public class CompanySettingsService
         return companySettingsProvider.getCompanySettingsByCompanyId(companyId);
     }
 
+    public CompanySettings updateCalendarVisibleForEveryone(Integer companyId, Boolean value)
+    {
+        return companySettingsProvider.updateCalendarVisibleForEveryone(companyId, value);
+    }
+
+    public CompanySettings updateManagerLeaveApprovalFlow(Integer companyId, Boolean value)
+    {
+        return companySettingsProvider.updateManagerLeaveApprovalFlow(companyId, value);
+    }
+
     public CompanySettings addCompanySettingsForCompany(Company company)
     {
         return companySettingsProvider.addCompanySettingsForCompany(company);

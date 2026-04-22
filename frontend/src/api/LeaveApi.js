@@ -5,6 +5,11 @@ export function getLeaveTypes()
     return apiGet("/getLeaveTypes");
 }
 
+export function getActiveLeaveTypes()
+{
+    return apiGet("/getActiveLeaveTypes");
+}
+
 export function getLeaveTypesByRequiresTrackingTrue()
 {
     return apiGet("/getLeaveTypesByRequiresTrackingTrue");
@@ -30,4 +35,24 @@ export function deleteLeaveRequest(leaveRequestId) {
 
 export function addLeaveRequest(body) {
     return apiPost(`/addLeaveRequest`, body);
+}
+
+export function addLeaveType(body) {
+    return apiPost(`/addLeaveType`, body);
+}
+
+export function updateLeaveType(leaveTypeId, body) {
+    return apiPut(`/updateLeaveType/${leaveTypeId}`, body);
+}
+
+export function addFreeDay(body) {
+    return apiPost(`/addFreeDay`, body);
+}
+
+export function updateFreeDay(freeDayId, body) {
+    return apiPut(`/updateFreeDay/${freeDayId}`, body);
+}
+
+export function deleteFreeDay(freeDayId) {
+    return apiDelete(`/deleteFreeDay/${freeDayId}`);
 }

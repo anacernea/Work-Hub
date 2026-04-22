@@ -9,7 +9,7 @@ import { Notification, Loader, LoadingOverlay } from '@mantine/core';
 import { IconX, IconCheck, IconTrash } from '@tabler/icons-react';
 import { DataTable } from 'mantine-datatable';
 import {
-    addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getLeaveTypes,
+    addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getLeaveTypes, getActiveLeaveTypes,
     getLeaveTypesByRequiresTrackingTrue, updateLeaveRequestStatus
 } from "../api/LeaveApi";
 import {getUserDaysById} from "../api/UserApi";
@@ -64,7 +64,7 @@ export default function Dashboard()
         fetchUserDays(parsedUser.userId, currentYear);
 
         getLeaveRequestsByUserId(parsedUser.userId).then(data => setLeaveRequests(data));
-        getLeaveTypes().then(data => setLeaveTypes(data));
+        getActiveLeaveTypes().then(data => setLeaveTypes(data));
 
     }, [navigate]);
 
