@@ -2,10 +2,7 @@ package gba.leave.controller;
 
 import gba.leave.constants.LeaveRequestStatus;
 import gba.leave.constants.LeaveTypeCode;
-import gba.leave.entity.FreeDay;
-import gba.leave.entity.LeaveRequest;
-import gba.leave.entity.LeaveType;
-import gba.leave.entity.WorkLog;
+import gba.leave.entity.*;
 import gba.leave.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,6 +30,8 @@ public class LeaveController {
     @Autowired
     private WorkLogService workLogService;
 
+    @Autowired
+    private UserLeaveBalanceService userLeaveBalanceService;
 
     //free days
     @GetMapping("/getFreeDays")
@@ -99,6 +98,13 @@ public class LeaveController {
     {
         return leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
     }
+
+    // leave balance
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/getUserLeaveBalances")
+    @ResponseStatus(HttpStatus.OK)
+    public List<UserLeaveBalance> getUserLeaveBalances(){return userLeaveBalanceService.getUserLeaveBalances();}
 
     //leave requests
     @GetMapping("/getLeaveRequestsByUserId/{userId}")
