@@ -3,9 +3,8 @@ package gba.leave.provider;
 import gba.leave.constants.LeaveTypeStatus;
 import gba.leave.constants.UserLeaveBalanceType;
 import gba.leave.constants.UserStatus;
-import gba.leave.entity.LeaveType;
-import gba.leave.entity.User;
-import gba.leave.entity.UserLeaveBalance;
+import gba.leave.entity.*;
+import gba.leave.exceptions.BusinessException;
 import gba.leave.repository.LeaveTypeRepository;
 import gba.leave.repository.UserLeaveBalanceRepository;
 import gba.leave.repository.UserRepository;
@@ -16,6 +15,7 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class UserLeaveBalanceProvider
@@ -86,5 +86,50 @@ public class UserLeaveBalanceProvider
             userLeaveBalances.add(userLeaveBalance);
         }
         return userLeaveBalanceRepository.saveAll(userLeaveBalances);
+    }
+
+    public void updateUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    {
+        int remaining = days;
+        Integer leaveTypeId = leaveType.getLeaveTypeId();
+
+        // FIFO: se consuma mai intai leave balances cu carryover cu expirare cea mai apropiata
+        List<UserLeaveBalance> carryoverBalances = userLeaveBalanceRepository.findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CARRYOVER);
+
+        for (UserLeaveBalance carryover : carryoverBalances) {
+            if (remaining <= 0) break;
+            LocalDate today = LocalDate.now();
+            if (today.isBefore(carryover.getValidFrom()) || today.isAfter(carryover.getValidUntil())) continue;
+            int available = carryover.getGrantedDays() - carryover.getUsedDays();
+            if (available <= 0) continue;
+            int consumed = Math.min(available, remaining);
+            carryover.setUsedDays(carryover.getUsedDays() + consumed);
+            userLeaveBalanceRepository.save(carryover);
+            remaining -= consumed;
+        }
+
+        // daca mai sunt zile ramase din concediu, se consuma din leave balance curent
+        if (remaining > 0) {
+            List<UserLeaveBalance> currentBalances = userLeaveBalanceRepository
+                    .findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CURRENT);
+
+            if (currentBalances.isEmpty()) {
+                throw new BusinessException("Nu exista balance curent pentru acest tip de concediu", "BALANCE_NOT_FOUND");
+            }
+
+            UserLeaveBalance current = currentBalances.get(0);
+            LocalDate today = LocalDate.now();
+            if (today.isBefore(current.getValidFrom()) || today.isAfter(current.getValidUntil())) {
+                throw new BusinessException("Balance curent nu este valabil", "BALANCE_NOT_VALID");
+            }
+            int available = current.getGrantedDays() - current.getUsedDays();
+            if (available - remaining > 0)
+                current.setUsedDays(current.getUsedDays() + remaining);
+            else if(leaveType.getAllowsNegativeBalance())
+                current.setUsedDays(current.getUsedDays() + remaining);
+            else
+                throw new BusinessException("Numar zile concediu insuficient", "INSUFFICIENT_BALANCE");
+            userLeaveBalanceRepository.save(current);
+        }
     }
 }

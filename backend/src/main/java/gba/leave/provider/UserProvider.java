@@ -31,7 +31,10 @@ public class UserProvider
 
     public List<User> getUsers()
     {
-        return userRepository.findAll();
+        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return userRepository.findByCompany(admin.getCompany());
     }
     public List<User> getUsersByStatus(UserStatus status)
     {

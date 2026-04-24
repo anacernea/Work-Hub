@@ -1,6 +1,7 @@
 package gba.leave.repository;
 
 import gba.leave.constants.LeaveTypeStatus;
+import gba.leave.constants.UserLeaveBalanceType;
 import gba.leave.entity.LeaveType;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
@@ -18,4 +19,6 @@ public interface UserLeaveBalanceRepository extends JpaRepository<UserLeaveBalan
     boolean existsByUserAndLeaveTypeAndSourceYear(User user, LeaveType leaveType, Integer sourceYear);
 
     List<UserLeaveBalance> findByUser_UserIdAndLeaveType_Status(Integer userId, LeaveTypeStatus status);
+
+    List<UserLeaveBalance> findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(Integer userId, Integer leaveTypeId, UserLeaveBalanceType type);
 }

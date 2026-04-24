@@ -88,6 +88,7 @@ export default function Dashboard()
                 id: b.userLeaveBalanceId,
                 leaveTypeName: b.leaveType.name,
                 type: b.type === "CURRENT" ? "Curent" : "Reportat",
+                sourceYear: b.sourceYear ?? "-",
                 grantedDays: b.grantedDays ?? 0,
                 usedDays: b.usedDays ?? 0,
                 remainingDays: (b.grantedDays ?? 0) - (b.usedDays ?? 0),
@@ -210,6 +211,7 @@ export default function Dashboard()
                         columns={[
                             { accessor: 'leaveTypeName', title: 'Tip concediu' },
                             { accessor: 'type', title: 'Curent/ Reportat', width: 140 },
+                            { accessor: 'sourceYear', title: 'An sursă', width: 100 },
                             { accessor: 'grantedDays', title: 'Zile acordate', width: 130 },
                             { accessor: 'usedDays', title: 'Zile utilizate', width: 130 },
                             { accessor: 'remainingDays', title: 'Zile rămase', width: 120 },

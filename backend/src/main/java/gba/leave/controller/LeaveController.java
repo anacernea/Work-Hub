@@ -25,9 +25,6 @@ public class LeaveController {
     private LeaveTypeService leaveTypeService;
 
     @Autowired
-    private UserDaysService userDaysService;
-
-    @Autowired
     private WorkLogService workLogService;
 
     @Autowired
@@ -132,21 +129,16 @@ public class LeaveController {
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveRequest addLeaveRequest(@RequestBody LeaveRequest leaveRequest)
     {
-        //LeaveRequest savedLeaveRequest = leaveRequestService.addLeaveRequest(leaveRequest);
-        Boolean isIncrement = true;
-        Integer year = leaveRequest.getStartDate().getYear();
-        Boolean isAdded = true;
+        //Boolean isAdded = true;
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
 
-        //update zile doar pentru concediu de odihna si special
         if(leaveType.getRequiresTracking())
         {
-            userDaysService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveRequest.getLeaveType().getLeaveTypeId(), year,
-                    leaveRequest.getRequestedDays(), isIncrement);
+            userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
         }
 
         //update work log
-        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
+        //List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
 
         return leaveRequestService.addLeaveRequest(leaveRequest);
     }
@@ -156,18 +148,10 @@ public class LeaveController {
     public void deleteLeaveRequest(@PathVariable("id") Integer leaveRequestId)
     {
         LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
-        Boolean isIncrement = false;
-        Integer year = leaveRequest.getStartDate().getYear();
-        Boolean isAdded = false;
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
 
-        if(leaveType.getRequiresTracking())
-        {
-            userDaysService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveRequest.getLeaveType().getLeaveTypeId(), year,
-                    leaveRequest.getRequestedDays(), isIncrement);
-        }
-
-        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
+        //update work log
+        //List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
 
         leaveRequestService.deleteLeaveRequest(leaveRequestId);
     }
