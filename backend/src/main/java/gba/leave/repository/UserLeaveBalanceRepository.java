@@ -1,5 +1,8 @@
 package gba.leave.repository;
 
+import gba.leave.constants.LeaveTypeStatus;
+import gba.leave.entity.LeaveType;
+import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -11,4 +14,8 @@ import java.util.List;
 public interface UserLeaveBalanceRepository extends JpaRepository<UserLeaveBalance, Integer>, JpaSpecificationExecutor<UserLeaveBalance>
 {
     List<UserLeaveBalance> findByUser_UserId(Integer userId);
+
+    boolean existsByUserAndLeaveTypeAndSourceYear(User user, LeaveType leaveType, Integer sourceYear);
+
+    List<UserLeaveBalance> findByUser_UserIdAndLeaveType_Status(Integer userId, LeaveTypeStatus status);
 }

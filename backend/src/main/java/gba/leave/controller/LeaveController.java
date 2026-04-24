@@ -99,7 +99,10 @@ public class LeaveController {
     @ResponseStatus(HttpStatus.OK)
     public LeaveType updateLeaveType(@PathVariable("leaveTypeId") Integer leaveTypeId, @RequestBody LeaveType leaveType)
     {
-        return leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
+        LeaveType updatedLeaveType =  leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
+        if(updatedLeaveType.getRequiresTracking())
+            userLeaveBalanceService.addUserLeaveBalancesForLeaveType(updatedLeaveType);
+        return updatedLeaveType;
     }
 
     // leave balance
@@ -109,6 +112,7 @@ public class LeaveController {
     @ResponseStatus(HttpStatus.OK)
     public List<UserLeaveBalance> getUserLeaveBalances(){return userLeaveBalanceService.getUserLeaveBalances();}
 
+    //doar pt leave types active
     @GetMapping("/getUserLeaveBalancesByUserId/{userId}")
     @ResponseStatus(HttpStatus.OK)
     public List<UserLeaveBalance> getUserLeaveBalancesByUserId(@PathVariable("userId") Integer userId)

@@ -1,5 +1,6 @@
 package gba.leave.provider;
 
+import gba.leave.constants.LeaveTypeStatus;
 import gba.leave.constants.UserLeaveBalanceType;
 import gba.leave.constants.UserStatus;
 import gba.leave.entity.LeaveType;
@@ -35,7 +36,7 @@ public class UserLeaveBalanceProvider
 
     public List<UserLeaveBalance> getUserLeaveBalancesByUserId(Integer userId)
     {
-        return userLeaveBalanceRepository.findByUser_UserId(userId);
+        return userLeaveBalanceRepository.findByUser_UserIdAndLeaveType_Status(userId, LeaveTypeStatus.ACTIV);
     }
 
     public List<UserLeaveBalance> addUserLeaveBalancesForUser(User user)
@@ -45,6 +46,9 @@ public class UserLeaveBalanceProvider
 
         if(user.isActive()) {
             for (LeaveType leaveType : trackedLeaveTypes) {
+                if(userLeaveBalanceRepository.existsByUserAndLeaveTypeAndSourceYear(user, leaveType, LocalDate.now().getYear())) {
+                    continue;
+                }
                 UserLeaveBalance userLeaveBalance = new UserLeaveBalance();
                 userLeaveBalance.setUser(user);
                 userLeaveBalance.setLeaveType(leaveType);
@@ -67,6 +71,9 @@ public class UserLeaveBalanceProvider
         List<User> activeUsers = userRepository.findByStatus(UserStatus.ACTIV);
 
         for(User user : activeUsers) {
+            if(userLeaveBalanceRepository.existsByUserAndLeaveTypeAndSourceYear(user, leaveType, LocalDate.now().getYear())) {
+                continue;
+            }
             UserLeaveBalance userLeaveBalance = new UserLeaveBalance();
             userLeaveBalance.setUser(user);
             userLeaveBalance.setLeaveType(leaveType);
@@ -78,6 +85,6 @@ public class UserLeaveBalanceProvider
             userLeaveBalance.setValidUntil(LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31));
             userLeaveBalances.add(userLeaveBalance);
         }
-        return  userLeaveBalanceRepository.saveAll(userLeaveBalances);
+        return userLeaveBalanceRepository.saveAll(userLeaveBalances);
     }
 }
