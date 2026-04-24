@@ -1,5 +1,6 @@
 package gba.leave.service;
 
+import gba.leave.entity.LeaveType;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.provider.UserLeaveBalanceProvider;
@@ -19,8 +20,18 @@ public class UserLeaveBalanceService
         return userLeaveBalanceProvider.getUserLeaveBalances();
     }
 
+    public List<UserLeaveBalance> getUserLeaveBalancesByUserId(Integer userId)
+    {
+        return userLeaveBalanceProvider.getUserLeaveBalancesByUserId(userId);
+    }
+
     public List<UserLeaveBalance> addUserLeaveBalancesForUser(User user)
     {
         return userLeaveBalanceProvider.addUserLeaveBalancesForUser(user);
+    }
+
+    public List<UserLeaveBalance> addUserLeaveBalancesForLeaveType(LeaveType leaveType)
+    {
+        return userLeaveBalanceProvider.addUserLeaveBalancesForLeaveType(leaveType);
     }
 }

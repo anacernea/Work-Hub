@@ -87,7 +87,10 @@ public class LeaveController {
     @PostMapping("/addLeaveType")
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveType addLeaveType(@RequestBody LeaveType leaveType) {
-        return leaveTypeService.addLeaveType(leaveType);
+        LeaveType savedLeaveType = leaveTypeService.addLeaveType(leaveType);
+        if(savedLeaveType.getRequiresTracking())
+            userLeaveBalanceService.addUserLeaveBalancesForLeaveType(savedLeaveType);
+        return savedLeaveType;
     }
 
 
@@ -105,6 +108,13 @@ public class LeaveController {
     @GetMapping("/getUserLeaveBalances")
     @ResponseStatus(HttpStatus.OK)
     public List<UserLeaveBalance> getUserLeaveBalances(){return userLeaveBalanceService.getUserLeaveBalances();}
+
+    @GetMapping("/getUserLeaveBalancesByUserId/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<UserLeaveBalance> getUserLeaveBalancesByUserId(@PathVariable("userId") Integer userId)
+    {
+        return userLeaveBalanceService.getUserLeaveBalancesByUserId(userId);
+    }
 
     //leave requests
     @GetMapping("/getLeaveRequestsByUserId/{userId}")

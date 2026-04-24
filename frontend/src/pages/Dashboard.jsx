@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import {useNavigate} from "react-router-dom";
 import LeaveCalendar from "../components/ui/Calendar";
 import LeaveTypeButton from "../components/ui/DropdownButton";
-import {formatDateRo, getCurrentYear} from '../utils/dateUtils';
+import {formatDateRo} from '../utils/dateUtils';
 import { leaveTypeColors } from "../utils/colorsUtils";
 
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
@@ -10,15 +10,14 @@ import { IconX, IconCheck, IconTrash } from '@tabler/icons-react';
 import { DataTable } from 'mantine-datatable';
 import {
     addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getLeaveTypes, getActiveLeaveTypes,
-    getLeaveTypesByRequiresTrackingTrue, updateLeaveRequestStatus
+    getUserLeaveBalancesByUserId, updateLeaveRequestStatus
 } from "../api/LeaveApi";
-import {getUserDaysById} from "../api/UserApi";
 
 export default function Dashboard()
 {
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
-    const [userDays, setUserDays] = useState(null);
+    const [userLeaveBalances, setUserLeaveBalances] = useState(null);
     const [leaveRequests, setLeaveRequests] = useState([]);
     const [selectedRange, setSelectedRange] = useState([null, null]);
     const [requestedDays, setRequestedDays] = useState(0);
@@ -27,7 +26,6 @@ export default function Dashboard()
     const [message, setMessage] = useState(null);
     const [leaveSelectionMessage, setLeaveSelectionMessage] = useState(null);
     const [leaveTypes, setLeaveTypes] = useState([]);
-    const [currentYear, setCurrentYear] = useState(getCurrentYear());
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
     const isLoading = isSubmitting || deletingId !== null;
@@ -61,7 +59,7 @@ export default function Dashboard()
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
 
-        fetchUserDays(parsedUser.userId, currentYear);
+        fetchUserLeaveBalances(parsedUser.userId);
 
         getLeaveRequestsByUserId(parsedUser.userId).then(data => setLeaveRequests(data));
         getActiveLeaveTypes().then(data => setLeaveTypes(data));
@@ -83,24 +81,19 @@ export default function Dashboard()
         }
     }, [message]);
 
-    const fetchUserDays = async (userId, year) => {
+    const fetchUserLeaveBalances = async (userId) => {
         try {
-            const leaveTypes = await getLeaveTypesByRequiresTrackingTrue(); // concediu odihnă + special
-            const leaveTypeIds = leaveTypes.map(l => l.leaveTypeId);
-            const results = [];
-
-            for (const id of leaveTypeIds) {
-                const data = await getUserDaysById(userId, id, year);
-
-                results.push({
-                    leaveTypeName: data.leaveType.name,
-                    pastDays: data.leaveType.leaveTypeId === 1 ? data.pastDays : "-",
-                    currentDays: data.currentDays,
-                    usedDays: data.usedDays,
-                    remainingDays: data.pastDays + data.currentDays - data.usedDays
-                });
-            }
-            setUserDays(results);
+            const balances = await getUserLeaveBalancesByUserId(userId);
+            const results = balances.map(b => ({
+                id: b.userLeaveBalanceId,
+                leaveTypeName: b.leaveType.name,
+                type: b.type === "CURRENT" ? "Curent" : "Reportat",
+                grantedDays: b.grantedDays ?? 0,
+                usedDays: b.usedDays ?? 0,
+                remainingDays: (b.grantedDays ?? 0) - (b.usedDays ?? 0),
+                validUntil: b.validUntil ?? "-",
+            }));
+            setUserLeaveBalances(results);
         } catch (error) {
             console.error("Eroare fetch:", error);
         }
@@ -128,7 +121,7 @@ export default function Dashboard()
             await deleteLeaveRequest(leaveRequestId);
             setLeaveRequests(prev => prev.filter(r => r.leaveRequestId !== leaveRequestId)); //prob
 
-            await fetchUserDays(user.userId, currentYear);
+            await fetchUserLeaveBalances(user.userId);
             setMessage({ text: 'Cererea a fost anulată.', type: 'success' });
         }
         catch (e)
@@ -169,7 +162,7 @@ export default function Dashboard()
 
             setMessage({ text: "Cererea a fost trimisă!", type: "success" });
 
-            await fetchUserDays(user.userId, currentYear);
+            await fetchUserLeaveBalances(user.userId);
 
             const updated = await getLeaveRequestsByUserId(user.userId);
             setLeaveRequests(updated);
@@ -204,7 +197,7 @@ export default function Dashboard()
             </div>
 
 
-            {/* RÂND 1 – TABELUL, SINGUR PE LINIE */}
+            {/* RÂND 1 – TABEL*/}
             <div className="px-10">
                 <div className="bg-white p-4 rounded-xl shadow w-full">
                     <DataTable
@@ -212,14 +205,15 @@ export default function Dashboard()
                         borderRadius="sm"
                         striped
                         highlightOnHover
-                        records={userDays}
-                        idAccessor="leaveTypeName"
+                        records={userLeaveBalances}
+                        idAccessor="id"
                         columns={[
                             { accessor: 'leaveTypeName', title: 'Tip concediu' },
-                            { accessor: 'pastDays', title: 'Zile an precedent' },
-                            { accessor: 'currentDays', title: 'Zile an curent' },
-                            { accessor: 'usedDays', title: 'Zile utilizate' },
-                            { accessor: 'remainingDays', title: 'Zile rămase' },
+                            { accessor: 'type', title: 'Curent/ Reportat', width: 140 },
+                            { accessor: 'grantedDays', title: 'Zile acordate', width: 130 },
+                            { accessor: 'usedDays', title: 'Zile utilizate', width: 130 },
+                            { accessor: 'remainingDays', title: 'Zile rămase', width: 120 },
+                            { accessor: 'validUntil', title: 'Valabil până la', width: 145 },
                         ]}
                     />
                 </div>

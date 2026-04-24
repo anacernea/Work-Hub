@@ -1,11 +1,13 @@
 package gba.leave.provider;
 
 import gba.leave.constants.UserLeaveBalanceType;
+import gba.leave.constants.UserStatus;
 import gba.leave.entity.LeaveType;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.repository.LeaveTypeRepository;
 import gba.leave.repository.UserLeaveBalanceRepository;
+import gba.leave.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +25,17 @@ public class UserLeaveBalanceProvider
     @Autowired
     LeaveTypeRepository leaveTypeRepository;
 
+    @Autowired
+    UserRepository userRepository;
+
     public List<UserLeaveBalance> getUserLeaveBalances()
     {
         return userLeaveBalanceRepository.findAll();
+    }
+
+    public List<UserLeaveBalance> getUserLeaveBalancesByUserId(Integer userId)
+    {
+        return userLeaveBalanceRepository.findByUser_UserId(userId);
     }
 
     public List<UserLeaveBalance> addUserLeaveBalancesForUser(User user)
@@ -49,5 +59,25 @@ public class UserLeaveBalanceProvider
         }
 
         return userLeaveBalanceRepository.saveAll(userLeaveBalances);
+    }
+
+    public List<UserLeaveBalance> addUserLeaveBalancesForLeaveType(LeaveType leaveType)
+    {
+        List<UserLeaveBalance> userLeaveBalances = new ArrayList<>();
+        List<User> activeUsers = userRepository.findByStatus(UserStatus.ACTIV);
+
+        for(User user : activeUsers) {
+            UserLeaveBalance userLeaveBalance = new UserLeaveBalance();
+            userLeaveBalance.setUser(user);
+            userLeaveBalance.setLeaveType(leaveType);
+            userLeaveBalance.setSourceYear(LocalDate.now().getYear());
+            userLeaveBalance.setType(UserLeaveBalanceType.CURRENT);
+            userLeaveBalance.setGrantedDays(leaveType.getDefaultDays());
+            userLeaveBalance.setUsedDays(0);
+            userLeaveBalance.setValidFrom(LocalDate.now());
+            userLeaveBalance.setValidUntil(LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31));
+            userLeaveBalances.add(userLeaveBalance);
+        }
+        return  userLeaveBalanceRepository.saveAll(userLeaveBalances);
     }
 }

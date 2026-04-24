@@ -15,6 +15,11 @@ export function getLeaveTypesByRequiresTrackingTrue()
     return apiGet("/getLeaveTypesByRequiresTrackingTrue");
 }
 
+export function getUserLeaveBalancesByUserId(userId)
+{
+    return apiGet(`/getUserLeaveBalancesByUserId/${userId}`);
+}
+
 export function getFreeDays()
 {
     return apiGet("/getFreeDays");
