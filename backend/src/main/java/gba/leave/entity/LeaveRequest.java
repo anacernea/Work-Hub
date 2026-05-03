@@ -46,12 +46,15 @@ public class LeaveRequest implements Serializable {
     private LeaveRequestStatus status;
 
     @Column(name = "created_at")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
 
     @Column(name = "approved_at")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime approvedAt;
 
     @Column(name = "rejected_at")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime rejectedAt;
 
     @Column(name = "comment")

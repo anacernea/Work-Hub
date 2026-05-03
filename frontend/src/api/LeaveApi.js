@@ -42,6 +42,14 @@ export function addLeaveRequest(body) {
     return apiPost(`/addLeaveRequest`, body);
 }
 
+export function getLeaveRequestsByApproverId(approverId) {
+    return apiGet(`/getLeaveRequestsByApproverId/${approverId}`);
+}
+
+export function updateLeaveRequest(leaveRequestId, body) {
+    return apiPut(`/updateLeaveRequest/${leaveRequestId}`, body);
+}
+
 export function addLeaveType(body) {
     return apiPost(`/addLeaveType`, body);
 }

@@ -16,6 +16,11 @@ public class UserService
     @Autowired
     UserProvider userProvider;
 
+    public User getUserById(Integer userId)
+    {
+        return userProvider.getUserById(userId);
+    }
+
     public List<User> getUsers()
     {
         return userProvider.getUsers();

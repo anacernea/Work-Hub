@@ -39,4 +39,9 @@ public class UserLeaveBalanceService
     {
         userLeaveBalanceProvider.updateUsedDays(userId, leaveType, days);
     }
+
+    public void restoreUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    {
+        userLeaveBalanceProvider.restoreUsedDays(userId, leaveType, days);
+    }
 }

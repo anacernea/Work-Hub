@@ -35,6 +35,11 @@ public class UserProvider
     @Value("${app.users.temporary-password-new-users}")
     private String tempPasswordNewUsers;
 
+    public User getUserById(Integer userId)
+    {
+        return userRepository.findById(userId).orElseThrow(() -> new BusinessException("User not found", "USER_NOT_FOUND"));
+    }
+
     public List<User> getUsers()
     {
         String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();

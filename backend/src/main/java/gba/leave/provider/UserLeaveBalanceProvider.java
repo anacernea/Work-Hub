@@ -132,4 +132,34 @@ public class UserLeaveBalanceProvider
             userLeaveBalanceRepository.save(current);
         }
     }
+
+    //functie temporara, cred ca cel mai bine fac un istoric si zilele se pun la loc in user leave balance ul de unde au venit
+    public void restoreUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    {
+        int remaining = days;
+        Integer leaveTypeId = leaveType.getLeaveTypeId();
+
+        List<UserLeaveBalance> currentBalances = userLeaveBalanceRepository.findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CURRENT);
+
+        for (UserLeaveBalance current : currentBalances) {
+            if (remaining <= 0) break;
+            int restored = Math.min(current.getUsedDays(), remaining);
+            current.setUsedDays(current.getUsedDays() - restored);
+            userLeaveBalanceRepository.save(current);
+            remaining -= restored;
+        }
+
+        if (remaining > 0) {
+            List<UserLeaveBalance> carryoverBalances = userLeaveBalanceRepository
+                    .findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CARRYOVER);
+
+            for (UserLeaveBalance carryover : carryoverBalances) {
+                if (remaining <= 0) break;
+                int restored = Math.min(carryover.getUsedDays(), remaining);
+                carryover.setUsedDays(carryover.getUsedDays() - restored);
+                userLeaveBalanceRepository.save(carryover);
+                remaining -= restored;
+            }
+        }
+    }
 }
