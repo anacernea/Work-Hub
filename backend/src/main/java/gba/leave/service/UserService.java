@@ -47,4 +47,9 @@ public class UserService
     {
         userProvider.deleteUser(userId);
     }
+
+    public List<User> getUserByTeam()
+    {
+        return userProvider.getUsersByTeam();
+    }
 }

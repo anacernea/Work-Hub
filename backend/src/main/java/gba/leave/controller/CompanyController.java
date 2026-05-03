@@ -5,6 +5,7 @@ import gba.leave.entity.Company;
 import gba.leave.entity.CompanySettings;
 import gba.leave.entity.FreeDay;
 import gba.leave.entity.LeaveType;
+import gba.leave.entity.Team;
 import gba.leave.service.*;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,9 @@ public class CompanyController {
 
     @Autowired
     CompanySettingsService companySettingsService;
+
+    @Autowired
+    TeamService teamService;
 
     @GetMapping("/getCompanies")
     @ResponseStatus(HttpStatus.OK)
@@ -61,4 +65,48 @@ public class CompanyController {
     {
         return companySettingsService.updateManagerLeaveApprovalFlow(companyId, value);
     }
+
+    //teams
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/getTeams")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Team> getTeams()
+    {
+        return teamService.getTeams();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/getTeamById/{teamId}")
+    @ResponseStatus(HttpStatus.OK)
+    public Team getTeamById(@PathVariable("teamId") Integer teamId)
+    {
+        return teamService.getTeamById(teamId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/addTeam")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(description = "addTeam")
+    public Team addTeam(@RequestBody Team team)
+    {
+        return teamService.addTeam(team);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateTeam/{teamId}")
+    @ResponseStatus(HttpStatus.OK)
+    public Team updateTeam(@PathVariable("teamId") Integer teamId, @RequestBody Team team)
+    {
+        return teamService.updateTeam(teamId, team);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/deleteTeam/{teamId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTeam(@PathVariable("teamId") Integer teamId)
+    {
+        teamService.deleteTeam(teamId);
+    }
+
 }

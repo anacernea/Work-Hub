@@ -198,4 +198,12 @@ public class UserController
                 .collect(Collectors.toList());
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN_MANAGER')")
+    @GetMapping("/getUsersByTeam")
+    @ResponseStatus(HttpStatus.OK)
+    public List<User> getUsersByTeam()
+    {
+        return userService.getUserByTeam();
+    }
+
 }

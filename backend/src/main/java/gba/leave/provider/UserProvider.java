@@ -6,6 +6,8 @@ import gba.leave.constants.WorkLogStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import gba.leave.dto.RegisterRequest;
 import gba.leave.entity.Company;
+import gba.leave.entity.Team;
+import gba.leave.repository.TeamRepository;
 import gba.leave.service.PasswordEncryptionService;
 import gba.leave.entity.User;
 import gba.leave.exceptions.BusinessException;
@@ -15,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +26,9 @@ public class UserProvider
 {
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    TeamRepository teamRepository;
 
     PasswordEncryptionService passwordEncryptionService = new PasswordEncryptionService();
 
@@ -61,6 +67,16 @@ public class UserProvider
         user.setPassword(null);
         return user;
     }
+
+    public List<User> getUsersByTeam()
+    {
+        String managerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User manager = userRepository.findByEmail(managerEmail)
+                .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Optional<Team> team = teamRepository.findByManager(manager);
+        return team.map(userRepository::findByTeam).orElse(Collections.emptyList());
+    }
+
     public void updatePassword(String email, String temporaryPassword, String newPassword)
     {
         User user = userRepository.findByEmail(email)
@@ -110,6 +126,25 @@ public class UserProvider
             oldUser.setProfile(user.getProfile());
             oldUser.setEmploymentType(user.getEmploymentType());
             oldUser.setStatus(user.getStatus());
+            oldUser.setBirthday(user.getBirthday());
+            oldUser.setEmploymentDate(user.getEmploymentDate());
+
+            if (user.getTeam() != null && user.getTeam().getTeamId() != null) {
+                Team team = teamRepository.findById(user.getTeam().getTeamId())
+                        .orElseThrow(() -> new BusinessException("Echipa nu a fost gasita", "TEAM_NOT_FOUND"));
+                oldUser.setTeam(team);
+            } else {
+                oldUser.setTeam(null);
+            }
+
+            if (user.getApprover() != null && user.getApprover().getUserId() != null) {
+                User approver = userRepository.findById(user.getApprover().getUserId())
+                        .orElseThrow(() -> new BusinessException("Approver-ul nu a fost gasit", "USER_NOT_FOUND"));
+                oldUser.setApprover(approver);
+            } else {
+                oldUser.setApprover(null);
+            }
+
             return userRepository.save(oldUser);
         }
         else

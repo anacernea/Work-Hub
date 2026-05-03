@@ -63,4 +63,9 @@ export function getUserStatusOptions()
     return apiGet('/getUserStatusOptions');
 }
 
+export function getUsersByTeam()
+{
+    return apiGet('/getUsersByTeam');
+}
+
 
