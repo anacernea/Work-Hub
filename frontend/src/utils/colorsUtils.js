@@ -3,10 +3,10 @@ export const mainColor = "#af3a4c";
 
 const PALETTE = [
     "#a40433", // 1 - template 1 (Concediu odihnă)
-    "#3498db", // 2 - template 2 (Concediu special)
-    "#ffee32", // 3 - template 3 (Medical)
-    "#f77f00", // 4 - template 4 (Fără plată)
-    "#32a852", // 5 - template 5 (Parental)
+    "#3498db", // 2 - template 2 (Fara plata)
+    "#32a852", // 3 - template 3 (Medical)
+    "#ffee32", // 4 - template 4 (Parental)
+    "#f77f00", 
     "#9b59b6",
     "#1abc9c",
     "#e74c3c",
