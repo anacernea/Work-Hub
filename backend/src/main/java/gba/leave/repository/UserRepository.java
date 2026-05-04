@@ -2,6 +2,7 @@ package gba.leave.repository;
 
 
 import gba.leave.constants.UserStatus;
+import gba.leave.entity.Company;
 import gba.leave.entity.User;
 import gba.leave.entity.UserDays;
 import gba.leave.entity.UserDaysId;
@@ -25,5 +26,8 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
 
     List<User> findByStatus(UserStatus status);
 
+    List<User> findByCompany(Company company);
+
+    List<User> findByTeam(gba.leave.entity.Team team);
 }
 

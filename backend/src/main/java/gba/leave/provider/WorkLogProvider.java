@@ -3,6 +3,7 @@ package gba.leave.provider;
 import gba.leave.constants.UserEmploymentType;
 import gba.leave.constants.WorkLogStatus;
 import gba.leave.entity.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import gba.leave.exceptions.BusinessException;
 import gba.leave.repository.FreeDayRepository;
 import gba.leave.repository.UserRepository;
@@ -44,13 +45,14 @@ public class WorkLogProvider {
 
     public List<WorkLog> getWorkLogsByMonth(YearMonth month)
     {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User currentUser = userRepository.findByEmail(email).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         LocalDate start = month.atDay(1);
         LocalDate end   = month.atEndOfMonth();
-        List<WorkLog> workLogs = workLogRepository.findByDateBetween(start, end);
-        return workLogs;
+        return workLogRepository.findByUser_CompanyAndDateBetween(currentUser.getCompany(), start, end);
     }
 
-    @Scheduled(cron = "0 0 0 * * *") //apelat in fiecare zi ca sa fie constant 6 luni + verificare daca pica serverul
+    //@Scheduled(cron = "0 0 0 * * *") //apelat in fiecare zi ca sa fie constant 6 luni + verificare daca pica serverul
     //@Scheduled(cron = "0 */10 * * * *")          //ceva nu merge la scheduler, nu se apeleaza
     public void ensureWorkLogsForNext6Months() {
         YearMonth start = YearMonth.now();

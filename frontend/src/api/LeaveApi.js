@@ -15,6 +15,21 @@ export function getLeaveTypesByRequiresTrackingTrue()
     return apiGet("/getLeaveTypesByRequiresTrackingTrue");
 }
 
+export function getUserLeaveBalancesByUserId(userId)
+{
+    return apiGet(`/getUserLeaveBalancesByUserId/${userId}`);
+}
+
+export function getUserLeaveBalances()
+{
+    return apiGet('/getUserLeaveBalances');
+}
+
+export function updateUserLeaveBalance(userLeaveBalanceId, grantedDays, validUntil)
+{
+    return apiPut(`/updateUserLeaveBalance/${userLeaveBalanceId}`, { grantedDays, validUntil });
+}
+
 export function getFreeDays()
 {
     return apiGet("/getFreeDays");
@@ -35,6 +50,14 @@ export function deleteLeaveRequest(leaveRequestId) {
 
 export function addLeaveRequest(body) {
     return apiPost(`/addLeaveRequest`, body);
+}
+
+export function getLeaveRequestsByApproverId(approverId) {
+    return apiGet(`/getLeaveRequestsByApproverId/${approverId}`);
+}
+
+export function updateLeaveRequest(leaveRequestId, body) {
+    return apiPut(`/updateLeaveRequest/${leaveRequestId}`, body);
 }
 
 export function addLeaveType(body) {

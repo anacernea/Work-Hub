@@ -163,7 +163,7 @@ public class UserController
         User savedUser = userService.addUser(user);
         //userDaysService.addUserDaysForYearForUser(LocalDate.now().getYear(), savedUser);
         userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
-        //workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
+        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
         return savedUser;
     }
 
@@ -196,6 +196,14 @@ public class UserController
         return Arrays.stream(UserStatus.values())
                 .map(Enum::name)
                 .collect(Collectors.toList());
+    }
+
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN_MANAGER')")
+    @GetMapping("/getUsersByTeam")
+    @ResponseStatus(HttpStatus.OK)
+    public List<User> getUsersByTeam()
+    {
+        return userService.getUserByTeam();
     }
 
 }

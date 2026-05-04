@@ -1,6 +1,6 @@
 import {Table, Notification} from "@mantine/core";
 import {useEffect, useMemo, useState} from "react";
-import {leaveTypeColors} from "../utils/colorsUtils";
+import {getLeaveTypeColor} from "../utils/colorsUtils";
 import {getFreeDays, getLeaveTypes} from "../api/LeaveApi";
 import {getStatusByMonthAndUser, getUsers, getWorkLogsByMonth, updateStatusForMonthForUser} from "../api/UserApi";
 import {getCurrentMonth, getPreviousMonth} from "../utils/dateUtils";
@@ -79,6 +79,14 @@ export default function TeamCalendar() {
         });
         return Array.from(map.values());
     }, [workLogs]);
+
+    const leaveTypeTemplateMap = useMemo(() => {
+        const map = {};
+        leaveTypes.forEach(lt => {
+            map[lt.leaveTypeId] = lt.leaveTypeTemplate?.leaveTypeTemplateId ?? null;
+        });
+        return map;
+    }, [leaveTypes]);
 
 
     useEffect(() => {
@@ -445,7 +453,7 @@ export default function TeamCalendar() {
                                             return (
                                                 <Table.Td key={day} style={{background: isNonWorkingDay(day)? "#ffffff" : "#f3f2f2", textAlign: "center", padding: 6}}>
                                                     <div
-                                                        style={{width: 12, height: 12, borderRadius: "50%", backgroundColor: leaveTypeColors[leaveTypeId], margin: "auto",}}
+                                                        style={{width: 12, height: 12, borderRadius: "50%", backgroundColor: getLeaveTypeColor(leaveTypeId, leaveTypeTemplateMap[leaveTypeId]), margin: "auto",}}
                                                     />
                                                 </Table.Td>
                                             );
@@ -581,7 +589,7 @@ export default function TeamCalendar() {
                                 >
                                     <span
                                         className="inline-block h-3 w-3 rounded-full"
-                                        style={{ background: leaveTypeColors[leaveType.leaveTypeId] }}
+                                        style={{ background: getLeaveTypeColor(leaveType.leaveTypeId, leaveType.leaveTypeTemplate?.leaveTypeTemplateId) }}
                                     />
                                     <span>
                                         {leaveType.name}

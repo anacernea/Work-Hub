@@ -1,6 +1,6 @@
 import { Select } from '@mantine/core';
 import {useEffect, useState} from "react";
-import {getLeaveTypes} from "../../api/LeaveApi";
+import {getActiveLeaveTypes} from "../../api/LeaveApi";
 
 export default function LeaveTypeButton({ value, onChange }) {
 
@@ -9,7 +9,7 @@ export default function LeaveTypeButton({ value, onChange }) {
     useEffect(() => {
         (async () => {
             try {
-                const data = await getLeaveTypes();
+                const data = await getActiveLeaveTypes();
                 setLeaveTypes(data.map(x => ({
                     value: String(x.leaveTypeId),
                     label: x.name

@@ -16,6 +16,11 @@ public class UserService
     @Autowired
     UserProvider userProvider;
 
+    public User getUserById(Integer userId)
+    {
+        return userProvider.getUserById(userId);
+    }
+
     public List<User> getUsers()
     {
         return userProvider.getUsers();
@@ -46,5 +51,10 @@ public class UserService
     public void deleteUser(Integer userId)
     {
         userProvider.deleteUser(userId);
+    }
+
+    public List<User> getUserByTeam()
+    {
+        return userProvider.getUsersByTeam();
     }
 }

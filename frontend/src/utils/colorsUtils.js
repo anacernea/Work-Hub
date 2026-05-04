@@ -1,29 +1,47 @@
 
-//culoare GBA
 export const mainColor = "#af3a4c";
 
-export const leaveTypeColors = {
- //   1: "#8b2942",       // Concediu de odihnă
-    1: "#a40433",
-    2: "#3498db",       // Concediu special
-    3: "#ffee32",       // Medical
-    4: "#f77f00",       // Fără plată
-    5: "#32a852",       // Parental
-};
+const PALETTE = [
+    "#a40433", // 1 - template 1 (Concediu odihnă)
+    "#3498db", // 2 - template 2 (Fara plata)
+    "#32a852", // 3 - template 3 (Medical)
+    "#ffee32", // 4 - template 4 (Parental)
+    "#f77f00", 
+    "#9b59b6",
+    "#1abc9c",
+    "#e74c3c",
+    "#34495e",
+    "#f39c12",
+    "#16a085",
+    "#8e44ad",
+    "#2980b9",
+    "#27ae60",
+    "#d35400",
+    "#e91e63",
+    "#3f51b5",
+    "#00bcd4",
+    "#795548",
+    "#607d8b",
+];
 
-export const leaveTypeColorsLowOpacity = {
-    1: "rgba(164, 4, 51, 0.70)",
-    2: "rgba(52, 152, 219, 0.50)",
-    3: "rgba(255, 238, 50, 0.50)",
-    4: "rgba(247, 127, 0, 0.50)",
-    5: "rgba(50, 168, 82, 0.50)",
-};
+function hexToRgba(hex, opacity) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
 
+function paletteIndex(leaveTypeId, templateId) {
+    if (templateId != null && templateId >= 1) {
+        return (templateId - 1) % PALETTE.length;
+    }
+    return (leaveTypeId - 1) % PALETTE.length;
+}
 
-export const leaveTypeColorsPast = {
-    1: "#e8c7cf",
-    2: "#cfe6f7",
-    3: "#fce8c4",
-    4: "#f7d0cc",
-    5: "#c7e9d2",
-};
+export function getLeaveTypeColor(leaveTypeId, templateId = null) {
+    return PALETTE[paletteIndex(leaveTypeId, templateId)];
+}
+
+export function getLeaveTypeColorLowOpacity(leaveTypeId, templateId = null) {
+    return hexToRgba(PALETTE[paletteIndex(leaveTypeId, templateId)], 0.5);
+}

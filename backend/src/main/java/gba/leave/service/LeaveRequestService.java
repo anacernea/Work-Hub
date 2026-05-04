@@ -23,14 +23,32 @@ public class LeaveRequestService {
     {
         return leaveRequestProvider.getLeaveRequestsByUserId(userId);
     }
+
+    public List<LeaveRequest> getLeaveRequestsByApproverId(Integer approverId)
+    {
+        return leaveRequestProvider.getLeaveRequestsByApproverId(approverId);
+    }
+
     public LeaveRequest addLeaveRequest(LeaveRequest leaveRequest)
     {
         return leaveRequestProvider.addLeaveRequest(leaveRequest);
     }
+
+    public LeaveRequest updateLeaveRequest(Integer leaveRequestId, LeaveRequestStatus status, String comment)
+    {
+        return leaveRequestProvider.updateLeaveRequest(leaveRequestId, status, comment);
+    }
+
+    public void cancelLeaveRequest(Integer leaveRequestId)
+    {
+        leaveRequestProvider.cancelLeaveRequest(leaveRequestId);
+    }
+
     public void deleteLeaveRequest(Integer leaveRequestId)
     {
         leaveRequestProvider.deleteLeaveRequest(leaveRequestId);
     }
+
     public LeaveRequest updateStatus(Integer leaveRequestId, LeaveRequestStatus status)
     {
         return leaveRequestProvider.updateStatus(leaveRequestId, status);

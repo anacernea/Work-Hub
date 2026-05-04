@@ -1,15 +1,35 @@
 package gba.leave.controller;
 
-import gba.leave.constants.LeaveRequestStatus;
-import gba.leave.constants.LeaveTypeCode;
-import gba.leave.entity.*;
-import gba.leave.service.*;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import gba.leave.constants.LeaveRequestStatus;
+import gba.leave.dto.ReviewLeaveRequestDto;
+import gba.leave.entity.FreeDay;
+import gba.leave.entity.LeaveRequest;
+import gba.leave.entity.LeaveType;
+import gba.leave.entity.User;
+import gba.leave.entity.UserLeaveBalance;
+import gba.leave.entity.WorkLog;
+import gba.leave.service.FreeDayService;
+import gba.leave.service.LeaveRequestService;
+import gba.leave.service.LeaveTypeService;
+import gba.leave.service.UserLeaveBalanceService;
+import gba.leave.service.UserService;
+import gba.leave.service.WorkLogService;
 
 @RestController
 @RequestMapping(value="/api/v1")
@@ -25,13 +45,13 @@ public class LeaveController {
     private LeaveTypeService leaveTypeService;
 
     @Autowired
-    private UserDaysService userDaysService;
+    private UserLeaveBalanceService userLeaveBalanceService;
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     private WorkLogService workLogService;
-
-    @Autowired
-    private UserLeaveBalanceService userLeaveBalanceService;
 
     //free days
     @GetMapping("/getFreeDays")
@@ -87,24 +107,43 @@ public class LeaveController {
     @PostMapping("/addLeaveType")
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveType addLeaveType(@RequestBody LeaveType leaveType) {
-        return leaveTypeService.addLeaveType(leaveType);
+        LeaveType savedLeaveType = leaveTypeService.addLeaveType(leaveType);
+        if(savedLeaveType.getRequiresTracking())
+            userLeaveBalanceService.addUserLeaveBalancesForLeaveType(savedLeaveType);
+        return savedLeaveType;
     }
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/updateLeaveType/{leaveTypeId}")
     @ResponseStatus(HttpStatus.OK)
     public LeaveType updateLeaveType(@PathVariable("leaveTypeId") Integer leaveTypeId, @RequestBody LeaveType leaveType)
     {
-        return leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
+        LeaveType updatedLeaveType = leaveTypeService.updateLeaveType(leaveTypeId, leaveType);
+        if(updatedLeaveType.getRequiresTracking())
+            userLeaveBalanceService.addUserLeaveBalancesForLeaveType(updatedLeaveType);
+        return updatedLeaveType;
     }
 
     // leave balance
-
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/getUserLeaveBalances")
     @ResponseStatus(HttpStatus.OK)
     public List<UserLeaveBalance> getUserLeaveBalances(){return userLeaveBalanceService.getUserLeaveBalances();}
+
+    @GetMapping("/getUserLeaveBalancesByUserId/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<UserLeaveBalance> getUserLeaveBalancesByUserId(@PathVariable("userId") Integer userId)
+    {
+        return userLeaveBalanceService.getUserLeaveBalancesByUserId(userId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateUserLeaveBalance/{userLeaveBalanceId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserLeaveBalance updateUserLeaveBalance(@PathVariable("userLeaveBalanceId") Integer userLeaveBalanceId, @RequestBody UserLeaveBalance userLeaveBalance)
+    {
+        return userLeaveBalanceService.updateUserLeaveBalance(userLeaveBalanceId, userLeaveBalance.getGrantedDays(), userLeaveBalance.getValidUntil());
+    }
 
     //leave requests
     @GetMapping("/getLeaveRequestsByUserId/{userId}")
@@ -114,25 +153,34 @@ public class LeaveController {
         return leaveRequestService.getLeaveRequestsByUserId(userId);
     }
 
+    @GetMapping("/getLeaveRequestsByApproverId/{approverId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<LeaveRequest> getLeaveRequestsByApproverId(@PathVariable("approverId") Integer approverId)
+    {
+        return leaveRequestService.getLeaveRequestsByApproverId(approverId);
+    }
+
     @PostMapping("/addLeaveRequest")
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveRequest addLeaveRequest(@RequestBody LeaveRequest leaveRequest)
     {
-        //LeaveRequest savedLeaveRequest = leaveRequestService.addLeaveRequest(leaveRequest);
-        Boolean isIncrement = true;
-        Integer year = leaveRequest.getStartDate().getYear();
-        Boolean isAdded = true;
+        User user = userService.getUserById(leaveRequest.getUser().getUserId());
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
 
-        //update zile doar pentru concediu de odihna si special
-        if(leaveType.getRequiresTracking())
-        {
-            userDaysService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveRequest.getLeaveType().getLeaveTypeId(), year,
-                    leaveRequest.getRequestedDays(), isIncrement);
-        }
+        leaveRequest.setCreatedAt(LocalDateTime.now());
 
-        //update work log
-        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
+        if (user.getApprover() == null) {
+            leaveRequest.setStatus(LeaveRequestStatus.APPROVED);
+            leaveRequest.setApprovedAt(LocalDateTime.now());
+            //update work log
+            List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
+            if (leaveType.getRequiresTracking()) {
+                userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, leaveRequest.getRequestedDays());
+            }
+        }
+        else {
+            leaveRequest.setStatus(LeaveRequestStatus.PENDING);
+        }
 
         return leaveRequestService.addLeaveRequest(leaveRequest);
     }
@@ -142,20 +190,38 @@ public class LeaveController {
     public void deleteLeaveRequest(@PathVariable("id") Integer leaveRequestId)
     {
         LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
-        Boolean isIncrement = false;
-        Integer year = leaveRequest.getStartDate().getYear();
-        Boolean isAdded = false;
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
 
-        if(leaveType.getRequiresTracking())
-        {
-            userDaysService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveRequest.getLeaveType().getLeaveTypeId(), year,
-                    leaveRequest.getRequestedDays(), isIncrement);
+        if (leaveRequest.getStatus() == LeaveRequestStatus.PENDING) {
+            leaveRequestService.deleteLeaveRequest(leaveRequestId);
+            return;
+        }
+        //update work log
+        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
+
+        if (leaveRequest.getStatus() == LeaveRequestStatus.APPROVED && leaveType.getRequiresTracking()) {
+            userLeaveBalanceService.restoreUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
         }
 
-        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
+        leaveRequestService.cancelLeaveRequest(leaveRequestId);
+    }
 
-        leaveRequestService.deleteLeaveRequest(leaveRequestId);
+
+    @PutMapping("/updateLeaveRequest/{leaveRequestId}")
+    @ResponseStatus(HttpStatus.OK)
+    public LeaveRequest updateLeaveRequest(@PathVariable("leaveRequestId") Integer leaveRequestId, @RequestBody ReviewLeaveRequestDto dto)
+    {
+        LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
+        LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
+
+        if (dto.getStatus() == LeaveRequestStatus.APPROVED) {
+            //update work log
+            List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
+            if(leaveType.getRequiresTracking())
+                userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
+        }
+
+        return leaveRequestService.updateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment());
     }
 
     @PutMapping("/updateStatus/{leaveRequestId}/{status}")
@@ -164,4 +230,3 @@ public class LeaveController {
         return leaveRequestService.updateStatus(leaveRequestId, status);
     }
 }
-

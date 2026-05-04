@@ -2,68 +2,51 @@ import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "mantine-datatable";
 import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
-import {getUsers, addUser, updateUser, getUserStatusOptions} from "../../api/UserApi";
-import {IconPencil, IconSearch, IconX} from "@tabler/icons-react";
-import {LoadingOverlay, Select, TextInput} from "@mantine/core";
+import { getUsers, addUser, updateUser, getUserStatusOptions } from "../../api/UserApi";
+import { getTeams } from "../../api/CompanyApi";
+import { IconPencil, IconSearch, IconX } from "@tabler/icons-react";
+import { LoadingOverlay, Select, TextInput } from "@mantine/core";
+
+const PROFILE_OPTIONS = [
+    { value: "USER", label: "User" },
+    { value: "MANAGER", label: "Manager" },
+    { value: "ADMIN", label: "Admin" },
+    { value: "ADMIN_MANAGER", label: "Admin Manager" },
+];
+
+const EMPLOYMENT_OPTIONS = [
+    { value: "FULL_TIME", label: "Full-time" },
+    { value: "PART_TIME", label: "Part-time" },
+];
+
+const EMPTY_FORM = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    profile: "USER",
+    employmentType: "FULL_TIME",
+    status: "ACTIV",
+    birthday: "",
+    employmentDate: "",
+    teamId: null,
+    approverId: null,
+};
 
 export default function AdminUsers() {
-    const [user, setUser] = useState(null);
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
+    const [teams, setTeams] = useState([]);
     const [statusOptions, setStatusOptions] = useState([]);
 
-    // modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState(null);
-
-    // form state
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [email, setEmail] = useState("");
-    const [profile, setProfile] = useState("USER");
-    const [employmentType, setEmploymentType] = useState("FULL_TIME");
-    const [status, setStatus] = useState("ACTIV");
+    const [form, setForm] = useState(EMPTY_FORM);
 
     const [loadingSave, setLoadingSave] = useState(false);
     const [errorSave, setErrorSave] = useState("");
 
     const [selectedStatus, setSelectedStatus] = useState("ALL");
     const [search, setSearch] = useState("");
-
-
-    const records = useMemo(() => {
-        return (users ?? []).map((u) => ({
-            userId: u.userId,
-            lastName: u.lastName ?? "-",
-            firstName: u.firstName ?? "-",
-            email: u.email ?? "-",
-            profile: u.profile ?? "-",
-            profileLabel: (u.profile ?? "-").toLowerCase(),
-            employmentType: u.employmentType ?? "-",
-            employmentTypeLabel: String(u.employmentType).trim().toLowerCase().replaceAll("_", "-"),
-            status: (u.status ?? "-"),
-            statusLabel: (u.status ?? "-").toLowerCase(),
-            __raw: u,
-        }));
-    }, [users]);
-
-    const filteredRecords = useMemo(() => {
-        const q = search.trim().toLowerCase();
-
-        return records.filter((r) => {
-
-            const matchStatus =
-                selectedStatus === "ALL" || String(r.status) === selectedStatus;
-
-            const matchSearch =
-                q === "" ||
-                String(r.firstName ?? "").toLowerCase().includes(q) ||
-                String(r.lastName ?? "").toLowerCase().includes(q) ||
-                String(r.userId ?? "").includes(q);
-
-            return matchStatus && matchSearch;
-        });
-    }, [records, search, selectedStatus]);
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
@@ -76,19 +59,19 @@ export default function AdminUsers() {
             navigate("/login", { replace: true });
             return;
         }
-        setUser(parsedUser);
 
-        getUserStatusOptions().then(data => {
+        getUserStatusOptions().then((data) => {
             setStatusOptions([
-                { value: "ALL", label: "Toate"},
-                ...data.map(x => ({
+                { value: "ALL", label: "Toate" },
+                ...data.map((x) => ({
                     value: x,
-                    label: x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()
-                }))
-            ])
-        })
+                    label: x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(),
+                })),
+            ]);
+        });
 
         loadUsers();
+        loadTeams();
     }, [navigate]);
 
     const loadUsers = async () => {
@@ -96,62 +79,116 @@ export default function AdminUsers() {
         setUsers(data);
     };
 
-    const resetForm = () => {
-        setFirstName("");
-        setLastName("");
-        setEmail("");
-        setProfile("USER");
-        setEmploymentType("FULL_TIME");
-        setStatus("ACTIV");
-        setErrorSave("");
+    const loadTeams = async () => {
+        try {
+            const data = await getTeams();
+            setTeams(data);
+        } catch (e) {
+            console.error(e);
+        }
     };
+
+    const teamOptions = useMemo(() => [
+        { value: "", label: "Fără echipă" },
+        ...(teams ?? []).map((t) => ({ value: String(t.teamId), label: t.name })),
+    ], [teams]);
+
+    const approverOptions = useMemo(() => [
+        { value: "", label: "Fără approver" },
+        ...(users ?? []).map((u) => ({
+            value: String(u.userId),
+            label: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(),
+        })),
+    ], [users]);
+
+    const records = useMemo(() =>
+        (users ?? []).map((u) => ({
+            userId: u.userId,
+            lastName: u.lastName ?? "-",
+            firstName: u.firstName ?? "-",
+            email: u.email ?? "-",
+            profileLabel: (u.profile ?? "-").toLowerCase().replace("_", " "),
+            employmentTypeLabel: String(u.employmentType ?? "").trim().toLowerCase().replaceAll("_", "-"),
+            statusLabel: (u.status ?? "-").toLowerCase(),
+            teamLabel: u.team?.name ?? "—",
+            approverLabel: u.approver ? `${u.approver.firstName ?? ""} ${u.approver.lastName ?? ""}`.trim() : "—",
+            birthday: u.birthday ?? "—",
+            employmentDate: u.employmentDate ?? "—",
+            __raw: u,
+        })),
+        [users]
+    );
+
+    const filteredRecords = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return records.filter((r) => {
+            const matchStatus = selectedStatus === "ALL" || r.statusLabel === selectedStatus.toLowerCase();
+            const matchSearch =
+                q === "" ||
+                String(r.firstName).toLowerCase().includes(q) ||
+                String(r.lastName).toLowerCase().includes(q) ||
+                String(r.userId).includes(q) ||
+                String(r.email).toLowerCase().includes(q);
+            return matchStatus && matchSearch;
+        });
+    }, [records, search, selectedStatus]);
 
     const openAddModal = () => {
         setEditingUser(null);
-        resetForm();
+        setForm(EMPTY_FORM);
+        setErrorSave("");
         setIsModalOpen(true);
     };
 
     const openEditModal = (u) => {
         setEditingUser(u);
         setErrorSave("");
-        setFirstName(u.firstName ?? "");
-        setLastName(u.lastName ?? "");
-        setEmail(u.email ?? "");
-        setProfile(u.profile ?? "USER");
-        setEmploymentType(u.employmentType ?? u.employment_type ?? "FULL_TIME");
-        setStatus(u.status ?? "ACTIV");
+        setForm({
+            firstName: u.firstName ?? "",
+            lastName: u.lastName ?? "",
+            email: u.email ?? "",
+            profile: u.profile ?? "USER",
+            employmentType: u.employmentType ?? "FULL_TIME",
+            status: u.status ?? "ACTIV",
+            birthday: u.birthday ?? "",
+            employmentDate: u.employmentDate ?? "",
+            teamId: u.team ? String(u.team.teamId) : null,
+            approverId: u.approver ? String(u.approver.userId) : null,
+        });
         setIsModalOpen(true);
     };
 
     const closeModal = () => {
         setIsModalOpen(false);
         setEditingUser(null);
-        resetForm();
+        setForm(EMPTY_FORM);
+        setErrorSave("");
     };
 
-    const handleSaveEmployee = async (e) => {
+    const setField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+    const handleSave = async (e) => {
         e.preventDefault();
         setErrorSave("");
         setLoadingSave(true);
-
         try {
             const body = {
-                userId: editingUser ? editingUser.userId : 0,
-                firstName: firstName.trim(),
-                lastName: lastName.trim(),
-                email: email.trim(),
-                profile,
-                employmentType,
-                status,
+                firstName: form.firstName.trim(),
+                lastName: form.lastName.trim(),
+                email: form.email.trim(),
+                profile: form.profile,
+                employmentType: form.employmentType,
+                status: form.status,
+                birthday: form.birthday || null,
+                employmentDate: form.employmentDate || null,
+                team: form.teamId ? { teamId: Number(form.teamId) } : null,
+                approver: form.approverId ? { userId: Number(form.approverId) } : null,
             };
-
             if (editingUser) {
                 await updateUser(editingUser.userId, body);
             } else {
                 await addUser(body);
             }
-
             await loadUsers();
             closeModal();
         } catch (err) {
@@ -170,19 +207,13 @@ export default function AdminUsers() {
                 overlayProps={{ fixed: true, blur: 1 }}
                 loaderProps={{ type: "oval", size: "lg" }}
             />
+
             <div className="grid grid-cols-1 gap-3 p-6 lg:flex lg:justify-between lg:items-start lg:p-6">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#a40433] mb-8">
-                        Informații angajați
-                    </h1>
-
+                    <h1 className="text-3xl font-bold text-[#a40433] mb-8">Informații angajați</h1>
                     <div className="grid grid-cols-1 gap-3 lg:flex lg:items-end lg:gap-3 lg:mb-4">
-
                         <div className="flex-1">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                status
-                            </p>
-
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Status</p>
                             <Select
                                 className="w-56"
                                 placeholder="Selectează statusul"
@@ -191,29 +222,21 @@ export default function AdminUsers() {
                                 onChange={(v) => setSelectedStatus(v ?? "ALL")}
                             />
                         </div>
-
                         <div>
-                            <p className="lg:invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Caută
-                            </p>
+                            <p className="lg:invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Caută</p>
                             <TextInput
                                 value={search}
                                 onChange={(e) => setSearch(e.currentTarget.value)}
-                                placeholder="Caută după nume, prenume sau id"
-                                leftSection={<IconSearch size={16}/>}
+                                placeholder="Caută după nume, email sau id"
+                                leftSection={<IconSearch size={16} />}
                                 className="w-full flex-1 min-w-[320px]"
                                 rightSection={search ? <button onClick={() => setSearch("")}>×</button> : null}
                             />
                         </div>
                     </div>
-
-
                 </div>
-
                 <div>
-                    <p className="invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                        adauga
-                    </p>
+                    <p className="invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">adauga</p>
                     <button
                         onClick={openAddModal}
                         className="bg-[#a40433] text-white px-6 py-2 rounded hover:bg-[#87032a] transition"
@@ -234,47 +257,45 @@ export default function AdminUsers() {
                     idAccessor={(r) => `${r.userId}`}
                     records={filteredRecords}
                     columns={[
-                        { accessor: "userId", title: "Id", width: 90 },
+                        { accessor: "userId", title: "Id", width: 70 },
                         { accessor: "lastName", title: "Nume" },
                         { accessor: "firstName", title: "Prenume" },
-                        { accessor: "email", title: "Contact" },
-                        { accessor: "profileLabel", title: "Profil", width: 160 },
-                        { accessor: "employmentTypeLabel", title: "Contract", width: 160 },
-                        { accessor: "statusLabel", title: "Status", width: 140 },
+                        { accessor: "email", title: "Email" },
+                        { accessor: "profileLabel", title: "Profil", width: 140 },
+                        { accessor: "employmentTypeLabel", title: "Contract", width: 120 },
+                        { accessor: "statusLabel", title: "Status", width: 100 },
+                        { accessor: "teamLabel", title: "Echipă", width: 140 },
+                        { accessor: "approverLabel", title: "Approver", width: 160 },
+                        { accessor: "birthday", title: "Data nașterii", width: 130 },
+                        { accessor: "employmentDate", title: "Data angajării", width: 130 },
                         {
                             accessor: "actions",
                             title: "Editează",
                             width: 85,
-                            render: (r) => {
-                                const raw = r.__raw;
-                                return (
-                                    <div className="flex justify-center">
-                                        <button
-                                            type="button"
-                                            onClick={() => openEditModal(raw)}
-                                            className="text-gray-700 hover:text-[#a40433] transition"
-                                            title="Editează"
-                                        >
-                                            <IconPencil size={18}/>
-                                        </button>
-                                    </div>
-                                );
-                            },
+                            render: (r) => (
+                                <div className="flex justify-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => openEditModal(r.__raw)}
+                                        className="text-gray-700 hover:text-[#a40433] transition"
+                                        title="Editează"
+                                    >
+                                        <IconPencil size={18} />
+                                    </button>
+                                </div>
+                            ),
                         },
                     ]}
                 />
             </div>
 
-            {/* MODAL (ADD / EDIT) */}
+            {/* MODAL */}
             {isModalOpen && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4"
-                    onMouseDown={(e) => {
-                        if (e.target === e.currentTarget) closeModal();
-                    }}
+                    onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}
                 >
-                    <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl border border-gray-200">
-                        {/* header */}
+                    <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-start justify-between px-6 pt-6">
                             <div>
                                 <h2 className="text-xl font-semibold text-gray-900">
@@ -286,19 +307,16 @@ export default function AdminUsers() {
                                         : "Completează informațiile pentru noul angajat."}
                                 </p>
                             </div>
-
                             <button
                                 type="button"
                                 onClick={closeModal}
                                 className="text-gray-500 hover:text-gray-800 transition p-1"
-                                aria-label="Închide"
                                 title="Închide"
                             >
                                 <IconX />
                             </button>
                         </div>
 
-                        {/* content */}
                         <div className="px-6 pb-6 pt-4">
                             {errorSave && (
                                 <div className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
@@ -306,33 +324,34 @@ export default function AdminUsers() {
                                 </div>
                             )}
 
-                            <form onSubmit={handleSaveEmployee} className="flex flex-col gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Nume <span className="text-red-600">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="Introdu numele"
-                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                        value={lastName}
-                                        onChange={(e) => setLastName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Prenume <span className="text-red-600">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="Introdu prenumele"
-                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                        value={firstName}
-                                        onChange={(e) => setFirstName(e.target.value)}
-                                        required
-                                    />
+                            <form onSubmit={handleSave} className="flex flex-col gap-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">
+                                            Nume <span className="text-red-600">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Introdu numele"
+                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                            value={form.lastName}
+                                            onChange={(e) => setField("lastName", e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">
+                                            Prenume <span className="text-red-600">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Introdu prenumele"
+                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                            value={form.firstName}
+                                            onChange={(e) => setField("firstName", e.target.value)}
+                                            required
+                                        />
+                                    </div>
                                 </div>
 
                                 <div>
@@ -343,41 +362,34 @@ export default function AdminUsers() {
                                         type="email"
                                         placeholder="email@company.com"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
+                                        value={form.email}
+                                        onChange={(e) => setField("email", e.target.value)}
                                         required
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-900 mb-1">
                                             Profil <span className="text-red-600">*</span>
                                         </label>
-                                        <select
-                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                            value={profile}
-                                            onChange={(e) => setProfile(e.target.value)}
-                                            required
-                                        >
-                                            <option value="USER">User</option>
-                                            <option value="ADMIN">Admin</option>
-                                        </select>
+                                        <Select
+                                            data={PROFILE_OPTIONS}
+                                            value={form.profile}
+                                            onChange={(v) => setField("profile", v)}
+                                            allowDeselect={false}
+                                        />
                                     </div>
-
                                     <div>
                                         <label className="block text-sm font-medium text-gray-900 mb-1">
                                             Contract <span className="text-red-600">*</span>
                                         </label>
-                                        <select
-                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                            value={employmentType}
-                                            onChange={(e) => setEmploymentType(e.target.value)}
-                                            required
-                                        >
-                                            <option value="FULL_TIME">Full-time</option>
-                                            <option value="PART_TIME">Part-time</option>
-                                        </select>
+                                        <Select
+                                            data={EMPLOYMENT_OPTIONS}
+                                            value={form.employmentType}
+                                            onChange={(v) => setField("employmentType", v)}
+                                            allowDeselect={false}
+                                        />
                                     </div>
                                 </div>
 
@@ -385,18 +397,70 @@ export default function AdminUsers() {
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
                                         Status <span className="text-red-600">*</span>
                                     </label>
-                                    <select
-                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
-                                        value={status}
-                                        onChange={(e) => setStatus(e.target.value)}
-                                        required
-                                    >
-                                        <option value="ACTIV">Activ</option>
-                                        <option value="INACTIV">Inactiv</option>
-                                    </select>
+                                    <Select
+                                        data={[
+                                            { value: "ACTIV", label: "Activ" },
+                                            { value: "INACTIV", label: "Inactiv" },
+                                        ]}
+                                        value={form.status}
+                                        onChange={(v) => setField("status", v)}
+                                        allowDeselect={false}
+                                    />
                                 </div>
 
-                                {/* footer buttons */}
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">
+                                            Data nașterii
+                                        </label>
+                                        <input
+                                            type="date"
+                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                            value={form.birthday}
+                                            onChange={(e) => setField("birthday", e.target.value)}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-900 mb-1">
+                                            Data angajării
+                                        </label>
+                                        <input
+                                            type="date"
+                                            className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                            value={form.employmentDate}
+                                            onChange={(e) => setField("employmentDate", e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-900 mb-1">
+                                        Echipă
+                                    </label>
+                                    <Select
+                                        data={teamOptions}
+                                        value={form.teamId ?? ""}
+                                        onChange={(v) => setField("teamId", v || null)}
+                                        searchable
+                                        placeholder="Selectează echipa"
+                                        allowDeselect={false}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-900 mb-1">
+                                        Approver
+                                    </label>
+                                    <Select
+                                        data={approverOptions}
+                                        value={form.approverId ?? ""}
+                                        onChange={(v) => setField("approverId", v || null)}
+                                        searchable
+                                        placeholder="Selectează approver"
+                                        allowDeselect={false}
+                                    />
+                                </div>
+
                                 <div className="flex justify-end gap-3 pt-4">
                                     <button
                                         type="button"
@@ -422,4 +486,3 @@ export default function AdminUsers() {
         </div>
     );
 }
-

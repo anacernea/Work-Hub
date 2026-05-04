@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from "./httpClient";
+import { apiGet, apiPost, apiPut, apiDelete } from "./httpClient";
 
 export function getCompanies() {
     return apiGet("/getCompanies");
@@ -18,4 +18,26 @@ export function updateCalendarVisibleForEveryone(companyId, value) {
 
 export function updateManagerLeaveApprovalFlow(companyId, value) {
     return apiPut(`/updateManagerLeaveApprovalFlow/${companyId}/${value}`, null);
+}
+
+// teams
+
+export function getTeams() {
+    return apiGet("/getTeams");
+}
+
+export function getTeamById(teamId) {
+    return apiGet(`/getTeamById/${teamId}`);
+}
+
+export function addTeam(body) {
+    return apiPost("/addTeam", body);
+}
+
+export function updateTeam(teamId, body) {
+    return apiPut(`/updateTeam/${teamId}`, body);
+}
+
+export function deleteTeam(teamId) {
+    return apiDelete(`/deleteTeam/${teamId}`);
 }

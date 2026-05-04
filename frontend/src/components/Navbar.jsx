@@ -68,7 +68,7 @@ export function Navbar({ collapsed, onToggle }) {
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 py-3 flex flex-col gap-1 font-bold">
+            <nav className="flex-1 py-3 flex flex-col gap-1 font-semibold">
                 <NavItem
                     to="/dashboard"
                     icon={Home}
@@ -156,7 +156,7 @@ export function Navbar({ collapsed, onToggle }) {
             </nav>
 
             {/* Logout */}
-            <div className="border-t border-gray-100 py-3 font-bold">
+            <div className="border-t border-gray-100 py-3 font-semibold">
                 <NavItem
                     to="/profile"
                     icon={UserCircle}

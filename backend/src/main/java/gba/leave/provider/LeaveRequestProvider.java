@@ -7,6 +7,7 @@ import gba.leave.repository.LeaveRequestRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,9 +27,36 @@ public class LeaveRequestProvider {
         return leaveRequestRepository.findLeaveRequestsByUserId(userId);
     }
 
+    public List<LeaveRequest> getLeaveRequestsByApproverId(Integer approverId)
+    {
+        return leaveRequestRepository.findLeaveRequestsByApproverId(approverId);
+    }
+
     public LeaveRequest addLeaveRequest(LeaveRequest leaveRequest)
     {
         return leaveRequestRepository.save(leaveRequest);
+    }
+
+    public LeaveRequest updateLeaveRequest(Integer leaveRequestId, LeaveRequestStatus status, String comment)
+    {
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId)
+                .orElseThrow(() -> new BusinessException("Data not found", "DATA_NOT_FOUND"));
+        leaveRequest.setStatus(status);
+        leaveRequest.setComment(comment);
+        if (status == LeaveRequestStatus.APPROVED) {
+            leaveRequest.setApprovedAt(LocalDateTime.now());
+        } else if (status == LeaveRequestStatus.REJECTED) {
+            leaveRequest.setRejectedAt(LocalDateTime.now());
+        }
+        return leaveRequestRepository.save(leaveRequest);
+    }
+
+    public void cancelLeaveRequest(Integer leaveRequestId)
+    {
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId)
+                .orElseThrow(() -> new BusinessException("Data not found", "DATA_NOT_FOUND"));
+        leaveRequest.setStatus(LeaveRequestStatus.CANCELLED);
+        leaveRequestRepository.save(leaveRequest);
     }
 
     public void deleteLeaveRequest(Integer leaveRequestId)
@@ -48,6 +76,5 @@ public class LeaveRequestProvider {
         else {
             throw new BusinessException("Data not found", "DATA_NOT_FOUND");
         }
-
     }
 }

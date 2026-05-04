@@ -13,5 +13,8 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Inte
 {
     @Query("select l from LeaveRequest l where l.user.userId = :userId")
     List<LeaveRequest> findLeaveRequestsByUserId(Integer userId);
+
+    @Query("select l from LeaveRequest l where l.user.approver.userId = :approverId")
+    List<LeaveRequest> findLeaveRequestsByApproverId(Integer approverId);
 }
 

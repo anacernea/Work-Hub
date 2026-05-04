@@ -1,24 +1,27 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import {useNavigate} from "react-router-dom";
 import LeaveCalendar from "../components/ui/Calendar";
 import LeaveTypeButton from "../components/ui/DropdownButton";
-import {formatDateRo, getCurrentYear} from '../utils/dateUtils';
-import { leaveTypeColors } from "../utils/colorsUtils";
+import {formatDateRo} from '../utils/dateUtils';
+import { getLeaveTypeColor } from "../utils/colorsUtils";
 
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
 import { IconX, IconCheck, IconTrash } from '@tabler/icons-react';
 import { DataTable } from 'mantine-datatable';
-import {
-    addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getLeaveTypes, getActiveLeaveTypes,
-    getLeaveTypesByRequiresTrackingTrue, updateLeaveRequestStatus
-} from "../api/LeaveApi";
-import {getUserDaysById} from "../api/UserApi";
+import { addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getActiveLeaveTypes,getUserLeaveBalancesByUserId} from "../api/LeaveApi";
+
+const STATUS_BADGE = {
+    PENDING:  { label: 'În așteptare', cls: 'bg-yellow-100 text-yellow-800' },
+    APPROVED: { label: 'Aprobat',      cls: 'bg-green-100  text-green-800'  },
+    REJECTED: { label: 'Respins',      cls: 'bg-red-100    text-red-800'    },
+    CANCELLED: { label: 'Anulat', cls: 'bg-gray-100 text-gray-500' },
+};
 
 export default function Dashboard()
 {
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
-    const [userDays, setUserDays] = useState(null);
+    const [userLeaveBalances, setUserLeaveBalances] = useState(null);
     const [leaveRequests, setLeaveRequests] = useState([]);
     const [selectedRange, setSelectedRange] = useState([null, null]);
     const [requestedDays, setRequestedDays] = useState(0);
@@ -27,27 +30,25 @@ export default function Dashboard()
     const [message, setMessage] = useState(null);
     const [leaveSelectionMessage, setLeaveSelectionMessage] = useState(null);
     const [leaveTypes, setLeaveTypes] = useState([]);
-    const [currentYear, setCurrentYear] = useState(getCurrentYear());
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
     const isLoading = isSubmitting || deletingId !== null;
-
 
     const ranges = (leaveRequests || []).map(req => {
         const today = new Date();
         const start = new Date(req.startDate);
         const end   = new Date(req.endDate);
-
         const variant = end < today ? 'past' : 'future';
-        const leaveTypeId = req.leaveType.leaveTypeId;
-        const leaveTypeName = req.leaveType.name;
-        const requestedDays = req.requestedDays;
-        const status = req.status;
-        const isDone = status === 'EFECTUAT';
 
         return {
             id: req.leaveRequestId,
-            start, end, variant, leaveTypeId, leaveTypeName, requestedDays, status, isDone
+            start, end, variant,
+            leaveTypeId: req.leaveType.leaveTypeId,
+            leaveTypeTemplateId: req.leaveType.leaveTypeTemplate?.leaveTypeTemplateId ?? null,
+            leaveTypeName: req.leaveType.name,
+            requestedDays: req.requestedDays,
+            status: req.status,
+            comment: req.comment,
         };
     });
 
@@ -61,11 +62,9 @@ export default function Dashboard()
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
 
-        fetchUserDays(parsedUser.userId, currentYear);
-
+        fetchUserLeaveBalances(parsedUser.userId);
         getLeaveRequestsByUserId(parsedUser.userId).then(data => setLeaveRequests(data));
         getActiveLeaveTypes().then(data => setLeaveTypes(data));
-
     }, [navigate]);
 
     useEffect( () => {
@@ -83,24 +82,20 @@ export default function Dashboard()
         }
     }, [message]);
 
-    const fetchUserDays = async (userId, year) => {
+    const fetchUserLeaveBalances = async (userId) => {
         try {
-            const leaveTypes = await getLeaveTypesByRequiresTrackingTrue(); // concediu odihnă + special
-            const leaveTypeIds = leaveTypes.map(l => l.leaveTypeId);
-            const results = [];
-
-            for (const id of leaveTypeIds) {
-                const data = await getUserDaysById(userId, id, year);
-
-                results.push({
-                    leaveTypeName: data.leaveType.name,
-                    pastDays: data.leaveType.leaveTypeId === 1 ? data.pastDays : "-",
-                    currentDays: data.currentDays,
-                    usedDays: data.usedDays,
-                    remainingDays: data.pastDays + data.currentDays - data.usedDays
-                });
-            }
-            setUserDays(results);
+            const balances = await getUserLeaveBalancesByUserId(userId);
+            const results = balances.map(b => ({
+                id: b.userLeaveBalanceId,
+                leaveTypeName: b.leaveType.name,
+                type: b.type === "CURRENT" ? "Curent" : "Reportat",
+                sourceYear: b.sourceYear ?? "-",
+                grantedDays: b.grantedDays ?? 0,
+                usedDays: b.usedDays ?? 0,
+                remainingDays: (b.grantedDays ?? 0) - (b.usedDays ?? 0),
+                validUntil: b.validUntil ?? "-",
+            }));
+            setUserLeaveBalances(results);
         } catch (error) {
             console.error("Eroare fetch:", error);
         }
@@ -109,39 +104,28 @@ export default function Dashboard()
     const handleRangeSelect = (range) => setSelectedRange(range);
     const handleDaysCalculated = (days) => setRequestedDays(days);
 
-    const handleMarkAsDone = async (leaveRequestId, status) =>{
-        try{
-            await updateLeaveRequestStatus(leaveRequestId, status);
-
-            setLeaveRequests(prev => prev.map(r => r.leaveRequestId === leaveRequestId
-                        ? { ...r, status: status} : r));
-        } catch (e) {
-            console.error(e);
-        }
-    }
-
     const handleDeleteLeaveRequest = async (leaveRequestId) => {
-
         if (!window.confirm('Sigur vrei să anulezi această cerere?')) return;
-        try{
+        try {
             setDeletingId(leaveRequestId);
             await deleteLeaveRequest(leaveRequestId);
-            setLeaveRequests(prev => prev.filter(r => r.leaveRequestId !== leaveRequestId)); //prob
-
-            await fetchUserDays(user.userId, currentYear);
+            const wasApproved = leaveRequests.find(r => r.leaveRequestId === leaveRequestId)?.status === 'APPROVED';
+            if (wasApproved) {
+                setLeaveRequests(prev => prev.map(r =>
+                    r.leaveRequestId === leaveRequestId ? { ...r, status: 'CANCELLED' } : r
+                ));
+            } else {
+                setLeaveRequests(prev => prev.filter(r => r.leaveRequestId !== leaveRequestId));
+            }
+            await fetchUserLeaveBalances(user.userId);
             setMessage({ text: 'Cererea a fost anulată.', type: 'success' });
-        }
-        catch (e)
-        {
+        } catch (e) {
             console.error(e);
             setMessage({ text: 'Eroare la anularea cererii.', type: 'error' });
-        }
-        finally
-        {
+        } finally {
             setDeletingId(null);
         }
-
-    }
+    };
 
     const handleSubmit = async() =>
     {
@@ -149,7 +133,6 @@ export default function Dashboard()
             setMessage({text: "Selecteaza un interval de date!", type: "error"});
             return;
         }
-
         if (!leaveTypeId) {
             setMessage({text: "Selecteaza tipul concediului!", type: "error"});
             return;
@@ -161,30 +144,24 @@ export default function Dashboard()
             startDate: selectedRange[0],
             endDate: selectedRange[1],
             requestedDays: requestedDays,
-            status: "SALVAT"
+            status: "PENDING"
         };
-        try{
+        try {
             setIsSubmitting(true);
             await addLeaveRequest(body);
-
             setMessage({ text: "Cererea a fost trimisă!", type: "success" });
-
-            await fetchUserDays(user.userId, currentYear);
-
+            await fetchUserLeaveBalances(user.userId);
             const updated = await getLeaveRequestsByUserId(user.userId);
             setLeaveRequests(updated);
             setLeaveTypeId(null);
             setLeaveTypeName(null);
-        }
-        catch(error)
-        {
+        } catch(error) {
             console.error('Eroare: ', error);
             setMessage({text: "A apărut o eroare la trimiterea cererii.", type: "error"});
-        }
-        finally {
+        } finally {
             setIsSubmitting(false);
         }
-    }
+    };
 
 
     return (
@@ -204,7 +181,7 @@ export default function Dashboard()
             </div>
 
 
-            {/* RÂND 1 – TABELUL, SINGUR PE LINIE */}
+            {/* RÂND 1 – TABEL*/}
             <div className="px-10">
                 <div className="bg-white p-4 rounded-xl shadow w-full">
                     <DataTable
@@ -212,14 +189,16 @@ export default function Dashboard()
                         borderRadius="sm"
                         striped
                         highlightOnHover
-                        records={userDays}
-                        idAccessor="leaveTypeName"
+                        records={userLeaveBalances}
+                        idAccessor="id"
                         columns={[
                             { accessor: 'leaveTypeName', title: 'Tip concediu' },
-                            { accessor: 'pastDays', title: 'Zile an precedent' },
-                            { accessor: 'currentDays', title: 'Zile an curent' },
-                            { accessor: 'usedDays', title: 'Zile utilizate' },
-                            { accessor: 'remainingDays', title: 'Zile rămase' },
+                            { accessor: 'type', title: 'Curent/ Reportat', width: 140 },
+                            { accessor: 'sourceYear', title: 'An sursă', width: 100 },
+                            { accessor: 'grantedDays', title: 'Zile acordate', width: 130 },
+                            { accessor: 'usedDays', title: 'Zile utilizate', width: 130 },
+                            { accessor: 'remainingDays', title: 'Zile rămase', width: 120 },
+                            { accessor: 'validUntil', title: 'Valabil până la', width: 145 },
                         ]}
                     />
                 </div>
@@ -244,66 +223,61 @@ export default function Dashboard()
             <div className="px-10 mt-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-20 items-start">
 
-
-                {/* COLOANA STÂNGA – CONCEDII SALVATE */}
+                {/* COLOANA STÂNGA – CERERI */}
                 <div className="w-full order-2 lg:order-1">
 
-                    <h2 className="text-xl font-semibold mb-4">Concedii salvate</h2>
+                    <h2 className="text-xl font-semibold mb-4">Cererile mele de concediu</h2>
 
                     {ranges && (
                         <div className="space-y-3">
                             {[...ranges]
                                 .sort((a, b) => b.start - a.start || b.end - a.end)
-                                .map((range) => (
-                                    <div
-                                        key={range.id}
-                                        className="border rounded-xl bg-white shadow-sm px-4 py-3 transition-all duration-200
-                                            hover:border-[#a40433] hover:shadow-md"
-                                    >
-                                        <div>
+                                .map((range) => {
+                                    const badge = STATUS_BADGE[range.status] ?? { label: range.status, cls: 'bg-gray-100 text-gray-700' };
+                                    return (
+                                        <div
+                                            key={range.id}
+                                            className="border rounded-xl bg-white shadow-sm px-4 py-3 transition-all duration-200
+                                                hover:border-[#a40433] hover:shadow-md"
+                                        >
                                             <div className="flex items-center gap-2 mb-2">
                                                 <span
-                                                    className="inline-block w-3 h-3 rounded-full"
-                                                    style={{backgroundColor: leaveTypeColors[range.leaveTypeId]}}
-                                                    //style = {{backgroundColor: "#a40433"}}
-                                                ></span>
+                                                    className="inline-block w-3 h-3 rounded-full shrink-0"
+                                                    style={{backgroundColor: getLeaveTypeColor(range.leaveTypeId, range.leaveTypeTemplateId)}}
+                                                />
                                                 <p className="font-medium text-gray-900">{range.leaveTypeName}</p>
                                             </div>
                                             <p className="text-sm text-gray-600">
-                                                {formatDateRo(range.start)} - {" "}{formatDateRo(range.end)}
+                                                {formatDateRo(range.start)} – {formatDateRo(range.end)}
                                             </p>
                                             <p className="text-sm text-gray-600">
                                                 Număr zile: {range.requestedDays}
                                             </p>
-                                            <p className="text-sm text-gray-600">
-                                                Status: {range.status}
-                                            </p>
-
-                                            {!range.isDone && (
-                                                <div className="mt-3 flex items-center gap-3 w-full">
-                                                    <button
-                                                        onClick={() => handleMarkAsDone(range.id, 'EFECTUAT')}
-                                                        className="flex-1 bg-[#a40433] text-white px-4 py-2 rounded-md hover:bg-[#87032a] transition flex items-center justify-center gap-2"
-                                                    >
-                                                        <span>✓</span>
-                                                        <span>Efectuat</span>
-                                                    </button>
-
+                                            <div className="mt-2 flex items-center justify-between">
+                                                <div className="flex flex-col gap-1">
+                                                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full w-fit ${badge.cls}`}>
+                                                        {badge.label}
+                                                    </span>
+                                                    {range.comment && (
+                                                        <p className="text-xs text-gray-500 italic">
+                                                            Comentariu: {range.comment}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                {(range.status === 'PENDING' || range.status === 'APPROVED') && (
                                                     <button
                                                         onClick={() => handleDeleteLeaveRequest(range.id)}
-                                                        className={`w-10 h-10 border border-red-300 text-red-500 rounded-md flex items-center justify-center transition
+                                                        className={`shrink-0 w-9 h-9 border border-red-300 text-red-500 rounded-md flex items-center justify-center transition
                                                             ${deletingId === range.id ? "opacity-60 cursor-not-allowed" : "hover:bg-red-50"}`}
                                                         title="Anulează cererea"
                                                     >
-                                                        {deletingId === range.id ? <Loader size="xs" color="red" /> : <IconTrash size={18} />}
-
+                                                        {deletingId === range.id ? <Loader size="xs" color="red" /> : <IconTrash size={16} />}
                                                     </button>
-                                                </div>
-                                            )}
-
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                         </div>
                     )}
                 </div>
@@ -311,11 +285,9 @@ export default function Dashboard()
                 {/* COLOANA DREAPTA – SELECT + BUTON + CALENDAR + LEGENDĂ */}
                 <div className="w-full flex flex-col gap-6 order-1 lg:order-2">
 
-                    {/* MESAJ */}
                     {leaveSelectionMessage && (
                         <Notification
-                            icon={leaveSelectionMessage.type === "success" ? <IconCheck size={20}/> :
-                                <IconX size={20}/>}
+                            icon={leaveSelectionMessage.type === "success" ? <IconCheck size={20}/> : <IconX size={20}/>}
                             color={leaveSelectionMessage.type === "success" ? "teal" : "red"}
                             withCloseButton
                             onClose={() => setLeaveSelectionMessage(null)}
@@ -325,13 +297,11 @@ export default function Dashboard()
                     )}
 
                     {/* CARD TIP CONCEDIU */}
-                    <div
-                        className="bg-white rounded-xl shadow-sm p-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                    <div className="bg-white rounded-xl shadow-sm p-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
                         <div className="flex-1">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                                 Tip concediu
                             </p>
-
                             <LeaveTypeButton
                                 value={leaveTypeId}
                                 onChange={(value, label) => {
@@ -353,66 +323,49 @@ export default function Dashboard()
                         >
                             <span className="inline-flex items-center gap-2">
                                 {isSubmitting && <Loader size="xs" color="white" />}
-                                  {isSubmitting ? "Se salvează..." : "Salvează"}
+                                {isSubmitting ? "Se trimite..." : "Trimite cererea"}
                             </span>
                         </button>
                     </div>
 
                     {/* CARD CALENDAR + LEGENDĂ */}
                     <div className="bg-white rounded-xl shadow-sm p-6">
-
-                        {/* TITLURI */}
                         <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] mb-4 items-center">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                 Selectează perioada
                             </p>
-
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 items-start">
-
-                            {/* WRAPPER CALENDAR */}
                             <div className="w-full">
                                 <div className="inline-block scale-[1.1] origin-top-left pb-6">
                                     <LeaveCalendar
                                         onRangeSelect={handleRangeSelect}
                                         onDaysCalculated={handleDaysCalculated}
-                                        ranges={ranges}
+                                        ranges={ranges.filter(r => r.status === 'APPROVED')}
                                     />
                                 </div>
                             </div>
 
-                            {/* LEGENDĂ */}
                             <div className="flex flex-col gap-2 text-xs pt-1">
-
                                 <p className="font-semibold text-gray-700 mb-1">
                                     Tipuri concediu
                                 </p>
-
                                 {leaveTypes.map((leaveType) => (
-                                    <div
-                                        key={leaveType.leaveTypeId}
-                                        className="flex items-center gap-2"
-                                    >
-                                      <span
-                                          className="h-2.5 w-2.5 rounded-sm"
-                                          style={{background: leaveTypeColors[leaveType.leaveTypeId]}}
-                                      />
-                                        <span className="text-gray-700">
-                                            {leaveType.name}
-                                        </span>
+                                    <div key={leaveType.leaveTypeId} className="flex items-center gap-2">
+                                        <span
+                                            className="h-2.5 w-2.5 rounded-sm"
+                                            style={{background: getLeaveTypeColor(leaveType.leaveTypeId, leaveType.leaveTypeTemplate?.leaveTypeTemplateId)}}
+                                        />
+                                        <span className="text-gray-700">{leaveType.name}</span>
                                     </div>
                                 ))}
-
                                 <div className="flex items-center gap-2">
                                     <span className="h-2.5 w-2.5 rounded-sm bg-red-500"/>
                                     <span className="text-gray-700">Zi liberă legală</span>
                                 </div>
-
                             </div>
-
                         </div>
-
                     </div>
                 </div>
 
@@ -421,6 +374,4 @@ export default function Dashboard()
 
         </div>
     );
-
-
 }
