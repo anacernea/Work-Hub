@@ -1,7 +1,7 @@
 import { DatePicker } from "@mantine/dates";
 import { useClickOutside } from "@mantine/hooks";
 import { useEffect, useState} from "react";
-import {leaveTypeColors, leaveTypeColorsLowOpacity} from "../../utils/colorsUtils";
+import {getLeaveTypeColorLowOpacity} from "../../utils/colorsUtils";
 import {getFreeDays} from "../../api/LeaveApi";
 
 export default function LeaveCalendar({onDaysCalculated, onRangeSelect, ranges = []})
@@ -81,7 +81,7 @@ export default function LeaveCalendar({onDaysCalculated, onRangeSelect, ranges =
                 const isLast  = d.toDateString() === r.end.toDateString();
 
                 //const bg = r.variant === 'past' ? leaveTypeColorsPast[r.leaveTypeId] : leaveTypeColors[r.leaveTypeId];
-                const bg = leaveTypeColorsLowOpacity[r.leaveTypeId];
+                const bg = getLeaveTypeColorLowOpacity(r.leaveTypeId, r.leaveTypeTemplateId);
 
                 return {
                     inRange: true,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { formatDateRo } from '../../utils/dateUtils';
-import { leaveTypeColors } from '../../utils/colorsUtils';
+import { getLeaveTypeColor } from '../../utils/colorsUtils';
 import { getLeaveRequestsByApproverId, updateLeaveRequest } from '../../api/LeaveApi';
 
 const STATUS_BADGE = {
@@ -167,7 +167,7 @@ export default function ManagerApprovals() {
                                             <div className="flex items-center gap-2 mt-1">
                                                 <span
                                                     className="inline-block w-2.5 h-2.5 rounded-full"
-                                                    style={{ backgroundColor: leaveTypeColors[req.leaveType.leaveTypeId] }}
+                                                    style={{ backgroundColor: getLeaveTypeColor(req.leaveType.leaveTypeId, req.leaveType.leaveTypeTemplate?.leaveTypeTemplateId) }}
                                                 />
                                                 <span className="text-sm text-gray-700">{req.leaveType.name}</span>
                                             </div>

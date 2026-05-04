@@ -3,7 +3,7 @@ import {useNavigate} from "react-router-dom";
 import LeaveCalendar from "../components/ui/Calendar";
 import LeaveTypeButton from "../components/ui/DropdownButton";
 import {formatDateRo} from '../utils/dateUtils';
-import { leaveTypeColors } from "../utils/colorsUtils";
+import { getLeaveTypeColor } from "../utils/colorsUtils";
 
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
 import { IconX, IconCheck, IconTrash } from '@tabler/icons-react';
@@ -44,6 +44,7 @@ export default function Dashboard()
             id: req.leaveRequestId,
             start, end, variant,
             leaveTypeId: req.leaveType.leaveTypeId,
+            leaveTypeTemplateId: req.leaveType.leaveTypeTemplate?.leaveTypeTemplateId ?? null,
             leaveTypeName: req.leaveType.name,
             requestedDays: req.requestedDays,
             status: req.status,
@@ -242,7 +243,7 @@ export default function Dashboard()
                                             <div className="flex items-center gap-2 mb-2">
                                                 <span
                                                     className="inline-block w-3 h-3 rounded-full shrink-0"
-                                                    style={{backgroundColor: leaveTypeColors[range.leaveTypeId]}}
+                                                    style={{backgroundColor: getLeaveTypeColor(range.leaveTypeId, range.leaveTypeTemplateId)}}
                                                 />
                                                 <p className="font-medium text-gray-900">{range.leaveTypeName}</p>
                                             </div>
@@ -354,7 +355,7 @@ export default function Dashboard()
                                     <div key={leaveType.leaveTypeId} className="flex items-center gap-2">
                                         <span
                                             className="h-2.5 w-2.5 rounded-sm"
-                                            style={{background: leaveTypeColors[leaveType.leaveTypeId]}}
+                                            style={{background: getLeaveTypeColor(leaveType.leaveTypeId, leaveType.leaveTypeTemplate?.leaveTypeTemplateId)}}
                                         />
                                         <span className="text-gray-700">{leaveType.name}</span>
                                     </div>
