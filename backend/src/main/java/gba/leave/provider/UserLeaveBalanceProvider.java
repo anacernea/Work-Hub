@@ -9,6 +9,7 @@ import gba.leave.repository.LeaveTypeRepository;
 import gba.leave.repository.UserLeaveBalanceRepository;
 import gba.leave.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -31,7 +32,10 @@ public class UserLeaveBalanceProvider
 
     public List<UserLeaveBalance> getUserLeaveBalances()
     {
-        return userLeaveBalanceRepository.findAll();
+        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return userLeaveBalanceRepository.findByUser_Company(admin.getCompany());
     }
 
     public List<UserLeaveBalance> getUserLeaveBalancesByUserId(Integer userId)
@@ -131,6 +135,15 @@ public class UserLeaveBalanceProvider
                 throw new BusinessException("Numar zile concediu insuficient", "INSUFFICIENT_BALANCE");
             userLeaveBalanceRepository.save(current);
         }
+    }
+
+    public UserLeaveBalance updateUserLeaveBalance(Integer userLeaveBalanceId, Integer grantedDays, LocalDate validUntil)
+    {
+        UserLeaveBalance balance = userLeaveBalanceRepository.findById(userLeaveBalanceId)
+                .orElseThrow(() -> new BusinessException("Balance negasit", "BALANCE_NOT_FOUND"));
+        if (grantedDays != null) balance.setGrantedDays(grantedDays);
+        if (validUntil != null) balance.setValidUntil(validUntil);
+        return userLeaveBalanceRepository.save(balance);
     }
 
     //functie temporara, cred ca cel mai bine fac un istoric si zilele se pun la loc in user leave balance ul de unde au venit

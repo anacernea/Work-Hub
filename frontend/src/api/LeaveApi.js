@@ -20,6 +20,16 @@ export function getUserLeaveBalancesByUserId(userId)
     return apiGet(`/getUserLeaveBalancesByUserId/${userId}`);
 }
 
+export function getUserLeaveBalances()
+{
+    return apiGet('/getUserLeaveBalances');
+}
+
+export function updateUserLeaveBalance(userLeaveBalanceId, grantedDays, validUntil)
+{
+    return apiPut(`/updateUserLeaveBalance/${userLeaveBalanceId}`, { grantedDays, validUntil });
+}
+
 export function getFreeDays()
 {
     return apiGet("/getFreeDays");

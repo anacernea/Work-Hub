@@ -3,6 +3,7 @@ package gba.leave.service;
 import gba.leave.entity.LeaveType;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
+import java.time.LocalDate;
 import gba.leave.provider.UserLeaveBalanceProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -43,5 +44,10 @@ public class UserLeaveBalanceService
     public void restoreUsedDays(Integer userId, LeaveType leaveType, Integer days)
     {
         userLeaveBalanceProvider.restoreUsedDays(userId, leaveType, days);
+    }
+
+    public UserLeaveBalance updateUserLeaveBalance(Integer userLeaveBalanceId, Integer grantedDays, LocalDate validUntil)
+    {
+        return userLeaveBalanceProvider.updateUserLeaveBalance(userLeaveBalanceId, grantedDays, validUntil);
     }
 }

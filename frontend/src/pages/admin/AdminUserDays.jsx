@@ -4,21 +4,20 @@ import 'mantine-datatable/styles.layer.css';
 import {Select, NumberInput, TextInput, Notification} from '@mantine/core';
 import {IconCheck, IconSearch, IconX} from "@tabler/icons-react";
 import {useNavigate} from "react-router-dom";
-import {getCurrentYear} from "../../utils/dateUtils";
-import {getUserDaysByLeaveTypeIdAndYear, getUsers, getUserStatusOptions, getYears, updateCurrentDays} from "../../api/UserApi";
-import {getLeaveTypesByRequiresTrackingTrue} from "../../api/LeaveApi";
+import {getUsers, getUserStatusOptions} from "../../api/UserApi";
+import {getUserLeaveBalances, updateUserLeaveBalance} from "../../api/LeaveApi";
+
 
 
 export default function AdminUserDays() {
     const [user, setUser] = useState(null);
     const navigate = useNavigate();
-    const [users, setUsers] = useState([]);
     const [records, setRecords] = useState([]);
-    const [years, setYears] = useState([]);
-    const [leaveTypeOptions, setLeaveTypeOptions] = useState([]);
     const [statusOptions, setStatusOptions] = useState([]);
+    const [leaveTypeOptions, setLeaveTypeOptions] = useState([]);
+    const [yearOptions, setYearOptions] = useState([]);
 
-    const [selectedYear, setSelectedYear] = useState(getCurrentYear().toString());
+    const [selectedYear, setSelectedYear] = useState("ALL");
     const [selectedLeaveType, setSelectedLeaveType] = useState("ALL");
     const [selectedStatus, setSelectedStatus] = useState("ALL");
     const [search, setSearch] = useState("");
@@ -27,29 +26,20 @@ export default function AdminUserDays() {
 
     const filteredRecords = useMemo(() => {
         const q = search.trim().toLowerCase();
-
         return records.filter((r) => {
-            // filtre
-            const matchLeaveType =
-                selectedLeaveType === "ALL" || String(r.leaveTypeId) === selectedLeaveType;
-
-            const matchStatus =
-                selectedStatus === "ALL" || String(r.status) === selectedStatus;
-
-            // search
+            const matchYear = selectedYear === "ALL" || String(r.sourceYear) === selectedYear;
+            const matchLeaveType = selectedLeaveType === "ALL" || String(r.leaveTypeId) === selectedLeaveType;
+            const matchStatus = selectedStatus === "ALL" || r.userStatus === selectedStatus;
             const matchSearch =
                 q === "" ||
                 String(r.firstName ?? "").toLowerCase().includes(q) ||
                 String(r.lastName ?? "").toLowerCase().includes(q) ||
                 String(r.userId ?? "").includes(q);
-
-            return matchLeaveType && matchStatus && matchSearch;
+            return matchYear && matchLeaveType && matchStatus && matchSearch;
         });
-    }, [records, search, selectedLeaveType, selectedStatus]);
+    }, [records, search, selectedYear, selectedLeaveType, selectedStatus]);
 
-
-    useEffect(() =>
-    {
+    useEffect(() => {
         const storedUser = localStorage.getItem('user');
         if (!storedUser) {
             navigate('/login', { replace: true });
@@ -62,165 +52,136 @@ export default function AdminUserDays() {
         }
         setUser(parsedUser);
 
-        getUsers().then(data => setUsers(data));
-        getYears().then(data => {
-            const yearOptions = data.map(year => ({
-                value: year.toString(),
-                label: year.toString(),
-            }));
+        Promise.all([
+            getUsers(),
+            getUserStatusOptions(),
+            getUserLeaveBalances(),
+        ]).then(([usersData, statusData, balancesData]) => {
+            const userMap = new Map(usersData.map(u => [u.userId, u]));
 
-            setYears(yearOptions);
-        });
-
-        getUserStatusOptions().then(data => {
             setStatusOptions([
-                { value: "ALL", label: "Toate"},
-                ...data.map(x => ({
+                { value: "ALL", label: "Toate" },
+                ...statusData.map(x => ({
                     value: x,
                     label: x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()
                 }))
-            ])
-        })
-
-        fetchUserDays(Number(selectedYear));
-
-    }, [navigate]);
-
-    useEffect(() => {
-        if (!users || users.length === 0) return;
-        fetchUserDays(Number(selectedYear));
-    }, [users, selectedYear]);
-
-
-    const fetchUserDays = async (year) => {
-        try {
-            const leaveTypes = await getLeaveTypesByRequiresTrackingTrue(); // concediu odihnă + special
-            const leaveTypeIds = leaveTypes.map(l => l.leaveTypeId);
-            setLeaveTypeOptions([
-                { value: "ALL", label: "Toate" },
-                ...leaveTypes.map(x => ({
-                    value: String(x.leaveTypeId),
-                    label: x.name
-                }))
             ]);
 
-            const userMap = new Map(users.map(u => [u.userId, u]));
+            const leaveTypeMap = new Map();
+            const yearSet = new Set();
 
-            const results = await Promise.all(
-                leaveTypeIds.map(id => getUserDaysByLeaveTypeIdAndYear(id, year))
-            );
-
-            const combined = results.flat();
-
-            const formatted = combined.map((ud) => {
-                const user = userMap.get(ud.user.userId);
-                const leaveTypeId = ud.leaveType.leaveTypeId;
-
-                const remainingDays =
-                    (Number(ud.pastDays ?? 0) + Number(ud.currentDays ?? 0) - Number(ud.usedDays ?? 0));
-
+            const formatted = balancesData.map((b) => {
+                const u = userMap.get(b.user.userId);
+                leaveTypeMap.set(b.leaveType.leaveTypeId, b.leaveType.name);
+                yearSet.add(b.sourceYear);
                 return {
-                    userId: ud.user.userId,
-                    firstName: user?.firstName ?? "-",
-                    lastName: user?.lastName ?? "-",
-                    status: (user?.status?? "-"),
-                    statusLabel: (user?.status?? "-").toLowerCase(),
-                    leaveTypeId,
-                    leaveTypeName: ud.leaveType.name,
-                    pastDays: ud.pastDays,
-                    pastDaysLabel: leaveTypeId === 1 ? ud.pastDays : "-",
-                    currentDays: ud.currentDays,
-                    usedDays: ud.usedDays,
-                    remainingDays,
+                    userLeaveBalanceId: b.userLeaveBalanceId,
+                    userId: b.user.userId,
+                    firstName: u?.firstName ?? "-",
+                    lastName: u?.lastName ?? "-",
+                    userStatus: u?.status ?? "-",
+                    leaveTypeId: b.leaveType.leaveTypeId,
+                    leaveTypeName: b.leaveType.name,
+                    sourceYear: b.sourceYear,
+                    balanceType: b.type,
+                    grantedDays: b.grantedDays,
+                    usedDays: b.usedDays,
+                    remainingDays: (b.grantedDays ?? 0) - (b.usedDays ?? 0),
+                    validFrom: b.validFrom,
+                    validUntil: b.validUntil,
                 };
             });
 
             formatted.sort((a, b) => {
                 if (a.userId !== b.userId) return a.userId - b.userId;
+                if (a.sourceYear !== b.sourceYear) return b.sourceYear - a.sourceYear;
                 return a.leaveTypeId - b.leaveTypeId;
             });
 
             setRecords(formatted);
-        } catch (error) {
-            console.error("Eroare fetch:", error);
-        }
-    };
 
-    const handleCurrentDaysChange = async (rowKey, userId, leaveTypeId, value) =>
-    {
-        const prevRecords = records;  // pt rollback
+            setLeaveTypeOptions([
+                { value: "ALL", label: "Toate" },
+                ...[...leaveTypeMap.entries()].map(([id, name]) => ({
+                    value: String(id),
+                    label: name,
+                }))
+            ]);
 
-        setRecords((prev) =>
-            prev.map((r) => {
-                const key = `${r.userId}-${r.leaveTypeId}`;
-                if (key !== rowKey) return r;
+            const sortedYears = [...yearSet].sort((a, b) => b - a);
+            setYearOptions([
+                { value: "ALL", label: "Toți anii" },
+                ...sortedYears.map(y => ({ value: String(y), label: String(y) }))
+            ]);
+        }).catch(err => console.error("Eroare fetch:", err));
+    }, [navigate]);
 
-                const newCurrentDays = Number(value ?? 0);
-
-                const past = Number(r.pastDays ?? 0);
-                const used = Number(r.usedDays ?? 0);
-
-                return {
-                    ...r,
-                    currentDays: newCurrentDays,
-                    remainingDays: past + newCurrentDays - used,
-                };
+    const handleGrantedDaysChange = async (balanceId, value) => {
+        const prevRecords = records;
+        setRecords(prev =>
+            prev.map(r => {
+                if (r.userLeaveBalanceId !== balanceId) return r;
+                const newGranted = Number(value ?? 0);
+                return { ...r, grantedDays: newGranted, remainingDays: newGranted - (r.usedDays ?? 0) };
             })
         );
-
         try {
-            await updateCurrentDays(userId, leaveTypeId, selectedYear, value);
-            setMessage({ text: 'Numărul zilelor de concediu din anul curent a fost modificat cu succes!', type: 'success' });
-
+            await updateUserLeaveBalance(balanceId, Number(value ?? 0), null);
+            setMessage({ text: 'Zilele acordate au fost actualizate cu succes!', type: 'success' });
         } catch (err) {
             console.error(err);
             setRecords(prevRecords);
-            setMessage({ text: 'Eroare la modificarea numărului de zile de concediu din anul curent!', type: 'error' });
+            setMessage({ text: 'Eroare la actualizarea zilelor acordate!', type: 'error' });
+        }
+    };
 
+    const handleValidUntilChange = async (balanceId, dateStr) => {
+        const prevRecords = records;
+        const value = dateStr || null;
+        setRecords(prev =>
+            prev.map(r => r.userLeaveBalanceId !== balanceId ? r : { ...r, validUntil: value })
+        );
+        try {
+            await updateUserLeaveBalance(balanceId, null, value);
+            setMessage({ text: 'Data de expirare a fost actualizată cu succes!', type: 'success' });
+        } catch (err) {
+            console.error(err);
+            setRecords(prevRecords);
+            setMessage({ text: 'Eroare la actualizarea datei de expirare!', type: 'error' });
         }
     };
 
     useEffect(() => {
         if (message) {
-            const timer = setTimeout(() => {
-                setMessage(null);
-            }, 5000);
-
+            const timer = setTimeout(() => setMessage(null), 5000);
             return () => clearTimeout(timer);
         }
     }, [message]);
-    
+
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
 
             <div className="grid grid-cols-1 gap-3 p-6 lg:flex lg:justify-between lg:items-start lg:p-6">
                 <div>
                     <h1 className="text-3xl font-bold text-[#a40433] mb-8">
-                        Informații zile concediu
+                        Balanțe zile concediu
                     </h1>
 
                     <div className="grid grid-cols-1 gap-3 lg:flex lg:items-end lg:gap-3 lg:mb-4">
 
                         <div className="flex-1">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                An
-                            </p>
-
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">An</p>
                             <Select
-                                className="w-56"
+                                className="w-48"
                                 placeholder="Alege anul"
-                                data={years}
+                                data={yearOptions}
                                 value={selectedYear}
-                                onChange={setSelectedYear}
-                                clearable
+                                onChange={(v) => setSelectedYear(v ?? "ALL")}
                             />
                         </div>
 
                         <div className="flex-1">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Tip concediu
-                            </p>
-
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tip concediu</p>
                             <Select
                                 className="w-56"
                                 placeholder="Selectează tipul"
@@ -228,13 +189,10 @@ export default function AdminUserDays() {
                                 value={selectedLeaveType}
                                 onChange={(v) => setSelectedLeaveType(v ?? "ALL")}
                             />
-
                         </div>
-                        <div className="flex-1">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                status
-                            </p>
 
+                        <div className="flex-1">
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Status</p>
                             <Select
                                 className="w-56"
                                 placeholder="Selectează statusul"
@@ -245,9 +203,7 @@ export default function AdminUserDays() {
                         </div>
 
                         <div>
-                            <p className="lg:invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Caută
-                            </p>
+                            <p className="lg:invisible text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Caută</p>
                             <TextInput
                                 value={search}
                                 onChange={(e) => setSearch(e.currentTarget.value)}
@@ -271,9 +227,7 @@ export default function AdminUserDays() {
                             </div>
                         )}
                     </div>
-
                 </div>
-
             </div>
 
             <div className="min-h-screen bg-gray-50 flex flex-col px-8">
@@ -283,39 +237,50 @@ export default function AdminUserDays() {
                     withColumnBorders
                     striped
                     highlightOnHover
-                    idAccessor={(r) => `${r.userId}-${r.leaveTypeId}`}
+                    idAccessor="userLeaveBalanceId"
                     records={filteredRecords}
                     columns={[
-                        { accessor: "userId", title: "Id" },
+                        { accessor: "userLeaveBalanceId", title: "Id" },
+                        { accessor: "userId", title: "Id user" },
                         { accessor: "lastName", title: "Nume" },
                         { accessor: "firstName", title: "Prenume" },
-                        { accessor: "statusLabel", title: "Status"},
+                        { accessor: "userStatus", title: "Status", render: (r) => r.userStatus.charAt(0).toUpperCase() + r.userStatus.slice(1).toLowerCase() },
                         { accessor: "leaveTypeName", title: "Tip concediu" },
-                        { accessor: "pastDaysLabel", title: "Zile an precedent" },
+                        { accessor: "sourceYear", title: "An" },
+                        { accessor: "balanceType", title: "Tip balanță" },
                         {
-                            accessor: "currentDays",
-                            title: "Zile an curent",
-                            render: (record) => {
-                                const rowKey = `${record.userId}-${record.leaveTypeId}`;
-                                return (
-                                    <NumberInput
-                                        value={Number(record.currentDays ?? 0)}
-                                        onChange={(v) => handleCurrentDaysChange(rowKey, Number(record.userId), Number(record.leaveTypeId), Number(v))}
-                                        min={0}
-                                        step={1}
-                                        size="xs"
-                                        w={110}
-                                        onClick={(e) => e.stopPropagation()}
-                                    />
-                                );
-                            },
-
+                            accessor: "grantedDays",
+                            title: "Zile acordate",
+                            render: (record) => (
+                                <NumberInput
+                                    value={Number(record.grantedDays ?? 0)}
+                                    onChange={(v) => handleGrantedDaysChange(record.userLeaveBalanceId, v)}
+                                    min={0}
+                                    step={1}
+                                    size="xs"
+                                    w={100}
+                                    onClick={(e) => e.stopPropagation()}
+                                />
+                            ),
                         },
                         { accessor: "usedDays", title: "Zile utilizate" },
                         { accessor: "remainingDays", title: "Zile rămase" },
+                        { accessor: "validFrom", title: "Valabil de la" },
+                        {
+                            accessor: "validUntil",
+                            title: "Valabil până la",
+                            render: (record) => (
+                                <input
+                                    type="date"
+                                    className="border border-gray-300 px-2 py-1 rounded focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 text-sm"
+                                    value={record.validUntil ?? ""}
+                                    onChange={(e) => handleValidUntilChange(record.userLeaveBalanceId, e.target.value)}
+                                    onClick={(e) => e.stopPropagation()}
+                                />
+                            ),
+                        },
                     ]}
                 />
-
             </div>
         </div>
     );
