@@ -3,6 +3,7 @@ package gba.leave.controller;
 import gba.leave.constants.LeaveRequestStatus;
 import gba.leave.dto.ReviewLeaveRequestDto;
 import gba.leave.entity.*;
+import gba.leave.provider.WorkLogProvider;
 import gba.leave.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,9 @@ public class LeaveController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private WorkLogService workLogService;
 
     //free days
     @GetMapping("/getFreeDays")
@@ -142,10 +146,10 @@ public class LeaveController {
         if (user.getApprover() == null) {
             leaveRequest.setStatus(LeaveRequestStatus.APPROVED);
             leaveRequest.setApprovedAt(LocalDateTime.now());
+            //update work log
+            List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
             if (leaveType.getRequiresTracking()) {
                 userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, leaveRequest.getRequestedDays());
-                //update work log
-                //List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
             }
         }
         else {
@@ -166,11 +170,11 @@ public class LeaveController {
             leaveRequestService.deleteLeaveRequest(leaveRequestId);
             return;
         }
+        //update work log
+        List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
 
         if (leaveRequest.getStatus() == LeaveRequestStatus.APPROVED && leaveType.getRequiresTracking()) {
             userLeaveBalanceService.restoreUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
-            //update work log
-            //List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
         }
 
         leaveRequestService.cancelLeaveRequest(leaveRequestId);
@@ -184,10 +188,11 @@ public class LeaveController {
         LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
 
-        if (dto.getStatus() == LeaveRequestStatus.APPROVED && leaveType.getRequiresTracking()) {
-            userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
+        if (dto.getStatus() == LeaveRequestStatus.APPROVED) {
             //update work log
-            //List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
+            List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
+            if(leaveType.getRequiresTracking())
+                userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
         }
 
         return leaveRequestService.updateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment());

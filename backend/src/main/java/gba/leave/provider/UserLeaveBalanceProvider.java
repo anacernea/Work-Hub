@@ -42,7 +42,7 @@ public class UserLeaveBalanceProvider
     public List<UserLeaveBalance> addUserLeaveBalancesForUser(User user)
     {
         List<UserLeaveBalance> userLeaveBalances = new ArrayList<>();
-        List<LeaveType> trackedLeaveTypes = leaveTypeRepository.findByRequiresTrackingTrue();
+        List<LeaveType> trackedLeaveTypes = leaveTypeRepository.findByCompanyAndRequiresTracking(user.getCompany(), true);
 
         if(user.isActive()) {
             for (LeaveType leaveType : trackedLeaveTypes) {

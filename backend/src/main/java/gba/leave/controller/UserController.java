@@ -163,7 +163,7 @@ public class UserController
         User savedUser = userService.addUser(user);
         //userDaysService.addUserDaysForYearForUser(LocalDate.now().getYear(), savedUser);
         userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
-        //workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
+        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
         return savedUser;
     }
 

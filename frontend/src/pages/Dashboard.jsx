@@ -231,7 +231,6 @@ export default function Dashboard()
                         <div className="space-y-3">
                             {[...ranges]
                                 .sort((a, b) => b.start - a.start || b.end - a.end)
-                                .map((range) => (
                                 .map((range) => {
                                     const badge = STATUS_BADGE[range.status] ?? { label: range.status, cls: 'bg-gray-100 text-gray-700' };
                                     return (

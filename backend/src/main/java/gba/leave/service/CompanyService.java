@@ -2,6 +2,7 @@ package gba.leave.service;
 
 import gba.leave.dto.RegisterRequest;
 import gba.leave.entity.Company;
+import gba.leave.entity.User;
 import gba.leave.provider.CompanyProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,12 @@ public class CompanyService
     @Autowired
     CompanySettingsService companySettingsService;
 
+    @Autowired
+    UserLeaveBalanceService userLeaveBalanceService;
+
+    @Autowired
+    WorkLogService workLogService;
+
     public List<Company> getCompanies()
     {
         return companyProvider.getCompanies();
@@ -37,10 +44,12 @@ public class CompanyService
     {
         Company savedCompany = companyProvider.addCompany(request.getCompany());
         request.setCompany(savedCompany);
-        userService.registerUser(request);
+        User savedUser = userService.registerUser(request);
         freeDayService.addDefaultFreeDaysForCompany(savedCompany);
         leaveTypeService.addDefaultLeaveTypesForCompany(savedCompany);
         companySettingsService.addCompanySettingsForCompany(savedCompany);
+        userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
+        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
         return savedCompany;
     }
 }

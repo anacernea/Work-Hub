@@ -1,7 +1,7 @@
 package gba.leave.repository;
 
 import gba.leave.constants.WorkLogStatus;
-import gba.leave.entity.FreeDay;
+import gba.leave.entity.Company;
 import gba.leave.entity.WorkLog;
 import gba.leave.entity.WorkLogId;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,6 +17,7 @@ import java.util.List;
 public interface WorkLogRepository extends JpaRepository<WorkLog, WorkLogId>, JpaSpecificationExecutor<WorkLog>
 {
     List<WorkLog> findByDateBetween(LocalDate startDate, LocalDate endDate);
+    List<WorkLog> findByUser_CompanyAndDateBetween(Company company, LocalDate startDate, LocalDate endDate);
     List<WorkLog> findByUser_UserIdAndDateBetween(Integer userId, LocalDate start, LocalDate end);
     @Query(" select distinct wl.status from WorkLog wl where wl.user.userId = :userId and wl.date between :startDate and :endDate")
     List<WorkLogStatus> findDistinctStatusesForUserAndMonth(Integer userId, LocalDate startDate, LocalDate endDate);
