@@ -162,15 +162,30 @@ public class WorkLogProvider {
 
         int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
 
+        Set<LocalDate> freeDayDates = freeDayRepository.findByCompanyAndDateBetween(user.getCompany(), startDate, endDate)
+                .stream()
+                .map(FreeDay::getDate)
+                .collect(Collectors.toSet());
+
         for (WorkLog workLog : logs) {
+            LocalDate workDate = workLog.getDate();
+            boolean isWeekend = (workDate.getDayOfWeek() == DayOfWeek.SATURDAY) || (workDate.getDayOfWeek() == DayOfWeek.SUNDAY);
+            boolean isFreeDay = freeDayDates.contains(workDate);
+
             if (isAdded) {
+                if (isWeekend || isFreeDay) continue;
                 workLog.setLeaveType(leaveRequest.getLeaveType());
                 workLog.setWorkedHours(0);
                 workLog.setLeaveHours(hours);
             } else {
                 workLog.setLeaveType(null);
-                workLog.setWorkedHours(hours);
-                workLog.setLeaveHours(0);
+                if (isWeekend || isFreeDay) {
+                    workLog.setWorkedHours(0);
+                    workLog.setLeaveHours(0);
+                } else {
+                    workLog.setWorkedHours(hours);
+                    workLog.setLeaveHours(0);
+                }
             }
         }
 

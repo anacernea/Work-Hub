@@ -15,5 +15,6 @@ public interface FreeDayRepository extends JpaRepository<FreeDay, Integer>, JpaS
 {
     List<FreeDay> findByDateBetween(LocalDate startDate, LocalDate endDate);
     List<FreeDay> findByCompany(Company company);
+    List<FreeDay> findByCompanyAndDateBetween(Company company, LocalDate startDate, LocalDate endDate);
 }
 
