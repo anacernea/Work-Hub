@@ -1,25 +1,35 @@
 package gba.leave.provider;
 
-import gba.leave.constants.UserEmploymentType;
-import gba.leave.constants.WorkLogStatus;
-import gba.leave.entity.*;
-import org.springframework.security.core.context.SecurityContextHolder;
-import gba.leave.exceptions.BusinessException;
-import gba.leave.repository.FreeDayRepository;
-import gba.leave.repository.UserRepository;
-import gba.leave.repository.WorkLogRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.EnableScheduling;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+
 import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+
+import gba.leave.constants.UserEmploymentType;
+import gba.leave.constants.WorkLogStatus;
+import gba.leave.entity.Company;
+import gba.leave.entity.FreeDay;
+import gba.leave.entity.LeaveRequest;
+import gba.leave.entity.User;
+import gba.leave.entity.WorkLog;
+import gba.leave.entity.WorkLogId;
+import gba.leave.exceptions.BusinessException;
+import gba.leave.repository.FreeDayRepository;
+import gba.leave.repository.LeaveRequestRepository;
+import gba.leave.repository.UserRepository;
+import gba.leave.repository.WorkLogRepository;
 
 
 @Component
@@ -34,6 +44,12 @@ public class WorkLogProvider {
 
     @Autowired
     private FreeDayRepository freeDayRepository;
+
+    @Autowired
+    private LeaveRequestRepository leaveRequestRepository;
+
+    @Autowired
+    private UserLeaveBalanceProvider userLeaveBalanceProvider;
 
     @Value("${worked-hours-full-time}")
     private Integer workedHoursFullTime;
@@ -216,6 +232,65 @@ public class WorkLogProvider {
         }
 
         return workLogRepository.saveAll(newWorkLogs);
+    }
+
+    @Transactional
+    public List<WorkLog> updateWorkLogsForFreeDay(LocalDate date, Company company, boolean isFreeDay) {
+        List<WorkLog> logs = workLogRepository.findByUser_CompanyAndDateBetween(company, date, date);
+        boolean isWeekend = (date.getDayOfWeek() == DayOfWeek.SATURDAY) || (date.getDayOfWeek() == DayOfWeek.SUNDAY);
+
+        Map<Integer, LeaveRequest> leaveByUserId = leaveRequestRepository
+                .findApprovedByCompanyAndDate(company, date)
+                .stream()
+                .collect(Collectors.toMap(lr -> lr.getUser().getUserId(), lr -> lr));
+
+        for (WorkLog workLog : logs) {
+            Integer userId = workLog.getUser().getUserId();
+            LeaveRequest leaveRequest = leaveByUserId.get(userId);
+
+            if (isFreeDay) 
+            {
+                if (leaveRequest != null && workLog.getLeaveHours() != null && workLog.getLeaveHours() > 0) 
+                {
+                    if (Boolean.TRUE.equals(leaveRequest.getLeaveType().getRequiresTracking())) 
+                    {
+                        userLeaveBalanceProvider.restoreOneDayFromLeaveRequest(leaveRequest.getLeaveRequestId());
+                    }
+                    workLog.setWorkedHours(0);
+                    workLog.setLeaveHours(0);
+                    workLog.setLeaveType(null);
+                } 
+                else
+                {
+                    workLog.setWorkedHours(0);
+                }
+            } 
+            else 
+            {
+                if (leaveRequest != null && workLog.getLeaveHours() != null && workLog.getLeaveHours() > 0) 
+                {
+                } 
+                else if (leaveRequest != null && (workLog.getLeaveHours() == null || workLog.getLeaveHours() == 0)) 
+                {
+                    int hours = workLog.getUser().getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                    workLog.setWorkedHours(0);
+                    workLog.setLeaveHours(hours);
+                    workLog.setLeaveType(leaveRequest.getLeaveType());
+                    if (Boolean.TRUE.equals(leaveRequest.getLeaveType().getRequiresTracking())) 
+                    {
+                        userLeaveBalanceProvider.consumeOneDayToLeaveRequest(leaveRequest.getLeaveRequestId(), userId, leaveRequest.getLeaveType());
+                    }
+                } 
+                else if (!isWeekend) 
+                {
+                    User user = workLog.getUser();
+                    int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                    workLog.setWorkedHours(hours);
+                }
+            }
+        }
+
+        return workLogRepository.saveAll(logs);
     }
 
     public WorkLogStatus getStatusByMonthAndUser(YearMonth month, Integer userId)

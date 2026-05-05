@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -23,6 +24,9 @@ public class FreeDayProvider {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    WorkLogProvider workLogProvider;
 
     public List<FreeDay> getFreeDays()
     {
@@ -40,7 +44,9 @@ public class FreeDayProvider {
         freeDay.setCompany(admin.getCompany());
         freeDay.setFreeDayTemplate(null);
 
-        return freeDayRepository.save(freeDay);
+        FreeDay saved = freeDayRepository.save(freeDay);
+        workLogProvider.updateWorkLogsForFreeDay(saved.getDate(), saved.getCompany(), true);
+        return saved;
     }
 
     public FreeDay updateFreeDay(Integer freeDayId, FreeDay freeDay)
@@ -49,10 +55,19 @@ public class FreeDayProvider {
         if (freeDayOptional.isPresent())
         {
             FreeDay oldFreeDay = freeDayOptional.get();
+            LocalDate oldDate = oldFreeDay.getDate();
+            Company company = oldFreeDay.getCompany();
+
             oldFreeDay.setName(freeDay.getName());
             oldFreeDay.setDate(freeDay.getDate());
             oldFreeDay.setFreeDayTemplate(null);
-            return freeDayRepository.save(oldFreeDay);
+            FreeDay saved = freeDayRepository.save(oldFreeDay);
+
+            if (!oldDate.equals(freeDay.getDate())) {
+                workLogProvider.updateWorkLogsForFreeDay(oldDate, company, false);
+                workLogProvider.updateWorkLogsForFreeDay(freeDay.getDate(), company, true);
+            }
+            return saved;
         }
         else
         {
@@ -62,7 +77,12 @@ public class FreeDayProvider {
 
     public void deleteFreeDay(Integer freeDayId)
     {
+        FreeDay freeDay = freeDayRepository.findById(freeDayId)
+                .orElseThrow(() -> new BusinessException("FreeDay not found", "FREE_DAY_NOT_FOUND"));
+        LocalDate date = freeDay.getDate();
+        Company company = freeDay.getCompany();
         freeDayRepository.deleteById(freeDayId);
+        workLogProvider.updateWorkLogsForFreeDay(date, company, false);
     }
 
     public List<FreeDay> addDefaultFreeDaysForCompany(Company company, List<FreeDayTemplate> templates)

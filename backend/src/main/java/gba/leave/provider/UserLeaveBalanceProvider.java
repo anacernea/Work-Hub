@@ -153,6 +153,38 @@ public class UserLeaveBalanceProvider
         leaveRequestBalanceUsageRepository.save(usage);
     }
 
+    public void restoreOneDayFromLeaveRequest(Integer leaveRequestId) {
+        List<LeaveRequestBalanceUsage> usages = leaveRequestBalanceUsageRepository.findByLeaveRequest_LeaveRequestId(leaveRequestId);
+        if (usages.isEmpty()) return;
+
+        LeaveRequestBalanceUsage lastUsage = usages.get(usages.size() - 1);
+        UserLeaveBalance balance = lastUsage.getUserLeaveBalance();
+        balance.setUsedDays(balance.getUsedDays() - 1);
+        userLeaveBalanceRepository.save(balance);
+
+        if (lastUsage.getUsedDays() == 1) {
+            leaveRequestBalanceUsageRepository.delete(lastUsage);
+        } else {
+            lastUsage.setUsedDays(lastUsage.getUsedDays() - 1);
+            leaveRequestBalanceUsageRepository.save(lastUsage);
+        }
+    }
+
+    public void consumeOneDayToLeaveRequest(Integer leaveRequestId, Integer userId, LeaveType leaveType) {
+        List<LeaveRequestBalanceUsage> usages = leaveRequestBalanceUsageRepository.findByLeaveRequest_LeaveRequestId(leaveRequestId);
+
+        if (!usages.isEmpty()) {
+            LeaveRequestBalanceUsage firstUsage = usages.get(0);
+            UserLeaveBalance balance = firstUsage.getUserLeaveBalance();
+            balance.setUsedDays(balance.getUsedDays() + 1);
+            userLeaveBalanceRepository.save(balance);
+            firstUsage.setUsedDays(firstUsage.getUsedDays() + 1);
+            leaveRequestBalanceUsageRepository.save(firstUsage);
+        } else {
+            updateUsedDays(userId, leaveType, 1, leaveRequestId);
+        }
+    }
+
     public void restoreUsedDays(Integer leaveRequestId)
     {
         List<LeaveRequestBalanceUsage> usages = leaveRequestBalanceUsageRepository.findByLeaveRequest_LeaveRequestId(leaveRequestId);
