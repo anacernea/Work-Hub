@@ -5,6 +5,7 @@ import gba.leave.constants.UserLeaveBalanceType;
 import gba.leave.constants.UserStatus;
 import gba.leave.entity.*;
 import gba.leave.exceptions.BusinessException;
+import gba.leave.repository.LeaveRequestBalanceUsageRepository;
 import gba.leave.repository.LeaveTypeRepository;
 import gba.leave.repository.UserLeaveBalanceRepository;
 import gba.leave.repository.UserRepository;
@@ -16,13 +17,15 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Component
 public class UserLeaveBalanceProvider
 {
     @Autowired
     UserLeaveBalanceRepository userLeaveBalanceRepository;
+
+    @Autowired
+    LeaveRequestBalanceUsageRepository leaveRequestBalanceUsageRepository;
 
     @Autowired
     LeaveTypeRepository leaveTypeRepository;
@@ -92,7 +95,7 @@ public class UserLeaveBalanceProvider
         return userLeaveBalanceRepository.saveAll(userLeaveBalances);
     }
 
-    public void updateUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    public void updateUsedDays(Integer userId, LeaveType leaveType, Integer days, Integer leaveRequestId)
     {
         int remaining = days;
         Integer leaveTypeId = leaveType.getLeaveTypeId();
@@ -109,6 +112,7 @@ public class UserLeaveBalanceProvider
             int consumed = Math.min(available, remaining);
             carryover.setUsedDays(carryover.getUsedDays() + consumed);
             userLeaveBalanceRepository.save(carryover);
+            saveUsageRecord(leaveRequestId, carryover, consumed);
             remaining -= consumed;
         }
 
@@ -134,7 +138,32 @@ public class UserLeaveBalanceProvider
             else
                 throw new BusinessException("Numar zile concediu insuficient", "INSUFFICIENT_BALANCE");
             userLeaveBalanceRepository.save(current);
+            saveUsageRecord(leaveRequestId, current, remaining);
         }
+    }
+
+    private void saveUsageRecord(Integer leaveRequestId, UserLeaveBalance balance, int days)
+    {
+        LeaveRequest leaveRequest = new LeaveRequest();
+        leaveRequest.setLeaveRequestId(leaveRequestId);
+        LeaveRequestBalanceUsage usage = new LeaveRequestBalanceUsage();
+        usage.setLeaveRequest(leaveRequest);
+        usage.setUserLeaveBalance(balance);
+        usage.setUsedDays(days);
+        leaveRequestBalanceUsageRepository.save(usage);
+    }
+
+    public void restoreUsedDays(Integer leaveRequestId)
+    {
+        List<LeaveRequestBalanceUsage> usages = leaveRequestBalanceUsageRepository.findByLeaveRequest_LeaveRequestId(leaveRequestId);
+
+        for (LeaveRequestBalanceUsage usage : usages) {
+            UserLeaveBalance balance = usage.getUserLeaveBalance();
+            balance.setUsedDays(balance.getUsedDays() - usage.getUsedDays());
+            userLeaveBalanceRepository.save(balance);
+        }
+
+        leaveRequestBalanceUsageRepository.deleteByLeaveRequest_LeaveRequestId(leaveRequestId);
     }
 
     public UserLeaveBalance updateUserLeaveBalance(Integer userLeaveBalanceId, Integer grantedDays, LocalDate validUntil)
@@ -146,33 +175,4 @@ public class UserLeaveBalanceProvider
         return userLeaveBalanceRepository.save(balance);
     }
 
-    //functie temporara, cred ca cel mai bine fac un istoric si zilele se pun la loc in user leave balance ul de unde au venit
-    public void restoreUsedDays(Integer userId, LeaveType leaveType, Integer days)
-    {
-        int remaining = days;
-        Integer leaveTypeId = leaveType.getLeaveTypeId();
-
-        List<UserLeaveBalance> currentBalances = userLeaveBalanceRepository.findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CURRENT);
-
-        for (UserLeaveBalance current : currentBalances) {
-            if (remaining <= 0) break;
-            int restored = Math.min(current.getUsedDays(), remaining);
-            current.setUsedDays(current.getUsedDays() - restored);
-            userLeaveBalanceRepository.save(current);
-            remaining -= restored;
-        }
-
-        if (remaining > 0) {
-            List<UserLeaveBalance> carryoverBalances = userLeaveBalanceRepository
-                    .findByUser_UserIdAndLeaveType_LeaveTypeIdAndTypeOrderByValidUntilAsc(userId, leaveTypeId, UserLeaveBalanceType.CARRYOVER);
-
-            for (UserLeaveBalance carryover : carryoverBalances) {
-                if (remaining <= 0) break;
-                int restored = Math.min(carryover.getUsedDays(), remaining);
-                carryover.setUsedDays(carryover.getUsedDays() - restored);
-                userLeaveBalanceRepository.save(carryover);
-                remaining -= restored;
-            }
-        }
-    }
 }

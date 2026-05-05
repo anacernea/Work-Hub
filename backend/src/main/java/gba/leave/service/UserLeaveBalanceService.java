@@ -36,14 +36,14 @@ public class UserLeaveBalanceService
         return userLeaveBalanceProvider.addUserLeaveBalancesForLeaveType(leaveType);
     }
 
-    public void updateUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    public void updateUsedDays(Integer userId, LeaveType leaveType, Integer days, Integer leaveRequestId)
     {
-        userLeaveBalanceProvider.updateUsedDays(userId, leaveType, days);
+        userLeaveBalanceProvider.updateUsedDays(userId, leaveType, days, leaveRequestId);
     }
 
-    public void restoreUsedDays(Integer userId, LeaveType leaveType, Integer days)
+    public void restoreUsedDays(Integer leaveRequestId)
     {
-        userLeaveBalanceProvider.restoreUsedDays(userId, leaveType, days);
+        userLeaveBalanceProvider.restoreUsedDays(leaveRequestId);
     }
 
     public UserLeaveBalance updateUserLeaveBalance(Integer userLeaveBalanceId, Integer grantedDays, LocalDate validUntil)

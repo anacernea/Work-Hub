@@ -172,17 +172,21 @@ public class LeaveController {
         if (user.getApprover() == null) {
             leaveRequest.setStatus(LeaveRequestStatus.APPROVED);
             leaveRequest.setApprovedAt(LocalDateTime.now());
-            //update work log
-            List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
-            if (leaveType.getRequiresTracking()) {
-                userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, leaveRequest.getRequestedDays());
-            }
         }
         else {
             leaveRequest.setStatus(LeaveRequestStatus.PENDING);
         }
 
-        return leaveRequestService.addLeaveRequest(leaveRequest);
+        LeaveRequest saved = leaveRequestService.addLeaveRequest(leaveRequest);
+
+        if (saved.getStatus() == LeaveRequestStatus.APPROVED) {
+            //update work log
+            workLogService.updateWorkLogsForLeaveRequest(saved, true);
+            if (leaveType.getRequiresTracking()) {
+                userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, saved.getRequestedDays(), saved.getLeaveRequestId());
+            }
+        }
+        return saved;
     }
 
     @DeleteMapping("/deleteLeaveRequest/{id}")
@@ -200,13 +204,13 @@ public class LeaveController {
         List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
 
         if (leaveRequest.getStatus() == LeaveRequestStatus.APPROVED && leaveType.getRequiresTracking()) {
-            userLeaveBalanceService.restoreUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
+            userLeaveBalanceService.restoreUsedDays(leaveRequestId);
         }
 
         leaveRequestService.cancelLeaveRequest(leaveRequestId);
     }
 
-
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN_MANAGER')")
     @PutMapping("/updateLeaveRequest/{leaveRequestId}")
     @ResponseStatus(HttpStatus.OK)
     public LeaveRequest updateLeaveRequest(@PathVariable("leaveRequestId") Integer leaveRequestId, @RequestBody ReviewLeaveRequestDto dto)
@@ -218,7 +222,7 @@ public class LeaveController {
             //update work log
             List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, true);
             if(leaveType.getRequiresTracking())
-                userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays());
+                userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays(), leaveRequestId);
         }
 
         return leaveRequestService.updateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment());
