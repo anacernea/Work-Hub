@@ -233,9 +233,7 @@ export default function AdminSettings() {
                 loaderProps={{ type: "oval", size: "lg" }}
             />
 
-            <div className="px-6 pt-6 pb-2">
-                <h1 className="text-3xl font-bold text-[#a40433] mb-1">Configurare Sistem</h1>
-            </div>
+            <div className="px-6 pt-6 pb-2" />
 
             {/* TABS */}
             <div className="px-6 mt-4 border-b border-gray-200">

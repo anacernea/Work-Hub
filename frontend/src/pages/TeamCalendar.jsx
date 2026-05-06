@@ -300,6 +300,8 @@ export default function TeamCalendar() {
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
 
+            <div className="px-10 pt-6 pb-2" />
+
             {selectedMonth === currentMonthKey && !prevMonthValidated && (
                 <div className="px-10 mt-4">
                     <Notification withCloseButton={false}>Validează zilele de concediu din luna trecută, pentru a putea beneficia de bonuri de masă!</Notification>
@@ -602,7 +604,7 @@ export default function TeamCalendar() {
                 </div>
             </div>
 
-            {isAdmin && (
+            {/* {isAdmin && (
                 <div className="px-10 flex flex-col gap-5">
                     <div>
                         <button
@@ -622,7 +624,7 @@ export default function TeamCalendar() {
                         </button>
                     </div>
                 </div>
-            )}
+            )} */}
 
         </div>
     );

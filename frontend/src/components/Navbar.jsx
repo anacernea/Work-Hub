@@ -72,13 +72,13 @@ export function Navbar({ collapsed, onToggle }) {
                 <NavItem
                     to="/dashboard"
                     icon={Home}
-                    label="Dashboard"
+                    label="Home"
                     active={isDashboardActive}
                 />
                 <NavItem
                     to="/team-calendar"
                     icon={Calendar}
-                    label="Calendar Echipă"
+                    label="Calendar"
                     active={isActiveExact("/team-calendar")}
                 />
 
@@ -102,12 +102,6 @@ export function Navbar({ collapsed, onToggle }) {
                             icon={UsersRound}
                             label="Echipă"
                             active={isActiveExact("/manager/team")}
-                        />
-                        <NavItem
-                            to="/manager/reports"
-                            icon={BarChart2}
-                            label="Rapoarte Echipă"
-                            active={isActiveExact("/manager/reports")}
                         />
                     </>
                 )}
@@ -138,12 +132,6 @@ export function Navbar({ collapsed, onToggle }) {
                             icon={UsersRound}
                             label="Echipe"
                             active={isActiveExact("/admin/teams")}
-                        />
-                        <NavItem
-                            to="/admin/reports"
-                            icon={BarChart2}
-                            label="Rapoarte"
-                            active={isActiveExact("/admin/reports")}
                         />
                         <NavItem
                             to="/admin/settings"

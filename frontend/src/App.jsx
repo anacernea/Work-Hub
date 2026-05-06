@@ -4,7 +4,6 @@ import Login from './pages/login/Login';
 import AdminUserDays from "./pages/admin/AdminUserDays";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminTeams from "./pages/admin/AdminTeams";
-import AdminReports from "./pages/admin/AdminReports";
 import AdminSettings from "./pages/admin/AdminSettings";
 import ChangePassword from "./pages/login/ChangePassword";
 import Register from "./pages/login/Register";
@@ -12,7 +11,6 @@ import Dashboard from "./pages/Dashboard";
 import TeamCalendar from "./pages/TeamCalendar";
 import ManagerApprovals from "./pages/manager/ManagerApprovals";
 import ManagerTeam from "./pages/manager/ManagerTeam";
-import ManagerReports from "./pages/manager/ManagerReports";
 import UserProfile from "./pages/UserProfile";
 import LandingPage from "./pages/LandingPage";
 import {Navbar} from "./components/Navbar";
@@ -48,12 +46,10 @@ function AppLayout() {
                             <Route path="/admin/user-days" element={<AdminUserDays />} />
                             <Route path="/admin/users" element={<AdminUsers />} />
                             <Route path="/admin/teams" element={<AdminTeams />} />
-                            <Route path="/admin/reports" element={<AdminReports />} />
                             <Route path="/admin/settings" element={<AdminSettings />} />
                             <Route path="/team-calendar" element={<TeamCalendar />} />
                             <Route path="/manager/approvals" element={<ManagerApprovals />} />
                             <Route path="/manager/team" element={<ManagerTeam />} />
-                            <Route path="/manager/reports" element={<ManagerReports />} />
                             <Route path="/profile" element={<UserProfile />} />
                         </Routes>
                     </main>

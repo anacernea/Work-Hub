@@ -48,11 +48,7 @@ export default function ManagerTeam() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <div className="px-6 pt-6 pb-2">
-                {teamName && (
-                    <h1 className="text-3xl font-bold text-[#a40433] mb-1">{teamName}</h1>
-                )}
-            </div>
+            <div className="px-6 pt-6 pb-2" />
 
             <div className="px-6 py-6">
                 <div className="flex justify-between items-center mb-4">

@@ -125,9 +125,7 @@ export default function UserProfile() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <div className="px-6 pt-6 pb-2">
-                <h1 className="text-3xl font-bold text-[#a40433]">Profilul Meu</h1>
-            </div>
+            <div className="px-6 pt-6 pb-2" />
 
             {/* TABS */}
             <div className="px-6 mt-4 border-b border-gray-200">

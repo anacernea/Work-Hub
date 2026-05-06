@@ -210,7 +210,6 @@ export default function AdminUsers() {
 
             <div className="grid grid-cols-1 gap-3 p-6 lg:flex lg:justify-between lg:items-start lg:p-6">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#a40433] mb-8">Informații angajați</h1>
                     <div className="grid grid-cols-1 gap-3 lg:flex lg:items-end lg:gap-3 lg:mb-4">
                         <div className="flex-1">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Status</p>

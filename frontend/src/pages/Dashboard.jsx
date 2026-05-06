@@ -177,11 +177,7 @@ export default function Dashboard()
                 loaderProps={{ type: "oval", size: "lg" }}
             />
 
-            <div className="flex justify-between items-center px-10 pt-6 pb-4">
-                <h1 className="text-3xl font-bold text-[#a40433]">
-                    {user ? `Buna, ${user.firstName} ${user.lastName}!` : "Bine ai venit!"}
-                </h1>
-            </div>
+            <div className="px-10 pt-6 pb-4" />
 
 
             {/* RÂND 1 – TABEL*/}
