@@ -34,6 +34,13 @@ public class CompanyController {
         return companyService.getCompanies();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updateCompany/{companyId}")
+    @ResponseStatus(HttpStatus.OK)
+    public Company updateCompany(@PathVariable("companyId") Integer companyId, @RequestBody Company company) {
+        return companyService.updateCompany(companyId, company);
+    }
+
     @PostMapping("/addCompany")
     @ResponseStatus(HttpStatus.CREATED)
     public Company addCompany(@RequestBody RegisterRequest request) {

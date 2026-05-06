@@ -39,6 +39,11 @@ public class CompanyService
         return companyProvider.getCompanies();
     }
 
+    public Company updateCompany(Integer companyId, Company company)
+    {
+        return companyProvider.updateCompany(companyId, company);
+    }
+
     @Transactional
     public Company addCompany(RegisterRequest request)
     {

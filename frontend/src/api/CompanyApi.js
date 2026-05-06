@@ -20,6 +20,10 @@ export function updateManagerLeaveApprovalFlow(companyId, value) {
     return apiPut(`/updateManagerLeaveApprovalFlow/${companyId}/${value}`, null);
 }
 
+export function updateCompany(companyId, body) {
+    return apiPut(`/updateCompany/${companyId}`, body);
+}
+
 // teams
 
 export function getTeams() {

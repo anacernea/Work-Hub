@@ -22,4 +22,11 @@ public class CompanyProvider
     {
         return companyRepository.save(company);
     }
+
+    public Company updateCompany(Integer companyId, Company company)
+    {
+        Company oldCompany = companyRepository.findById(companyId).orElseThrow(() -> new RuntimeException("Company not found"));
+        oldCompany.setName(company.getName());
+        return companyRepository.save(oldCompany);
+    }
 }

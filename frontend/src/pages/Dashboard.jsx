@@ -34,23 +34,26 @@ export default function Dashboard()
     const [deletingId, setDeletingId] = useState(null);
     const isLoading = isSubmitting || deletingId !== null;
 
-    const ranges = (leaveRequests || []).map(req => {
-        const today = new Date();
-        const start = new Date(req.startDate);
-        const end   = new Date(req.endDate);
-        const variant = end < today ? 'past' : 'future';
+    const currentYear = new Date().getFullYear();
+    const ranges = (leaveRequests || [])
+        .filter(req => new Date(req.startDate).getFullYear() === currentYear)
+        .map(req => {
+            const today = new Date();
+            const start = new Date(req.startDate);
+            const end   = new Date(req.endDate);
+            const variant = end < today ? 'past' : 'future';
 
-        return {
-            id: req.leaveRequestId,
-            start, end, variant,
-            leaveTypeId: req.leaveType.leaveTypeId,
-            leaveTypeTemplateId: req.leaveType.leaveTypeTemplate?.leaveTypeTemplateId ?? null,
-            leaveTypeName: req.leaveType.name,
-            requestedDays: req.requestedDays,
-            status: req.status,
-            comment: req.comment,
-        };
-    });
+            return {
+                id: req.leaveRequestId,
+                start, end, variant,
+                leaveTypeId: req.leaveType.leaveTypeId,
+                leaveTypeTemplateId: req.leaveType.leaveTypeTemplate?.leaveTypeTemplateId ?? null,
+                leaveTypeName: req.leaveType.name,
+                requestedDays: req.requestedDays,
+                status: req.status,
+                comment: req.comment,
+            };
+        });
 
     useEffect(() =>
     {
