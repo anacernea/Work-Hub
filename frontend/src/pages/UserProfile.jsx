@@ -204,6 +204,7 @@ export default function UserProfile() {
                                 <InfoRow label="Prenume" value={user.firstName} />
                                 <InfoRow label="Nume" value={user.lastName} />
                                 <InfoRow label="Email" value={user.email} />
+                                <InfoRow label="Funcție" value={user.jobTitle} />
                                 <InfoRow label="Zi de naștere" value={user.birthday ? formatDateRo(user.birthday) : null} />
                                 <InfoRow label="Data angajării" value={user.employmentDate ? formatDateRo(user.employmentDate) : null} />
                                 <InfoRow label="Tip angajare" value={EMPLOYMENT_TYPE_LABELS[user.employmentType] ?? user.employmentType} />

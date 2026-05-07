@@ -69,6 +69,9 @@ public class User implements Serializable
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate employmentDate;
 
+    @Column(name = "job_title")
+    private String jobTitle;
+
     @Transient
     private boolean temporaryPassword;
 
@@ -188,5 +191,13 @@ public class User implements Serializable
 
     public void setEmploymentDate(LocalDate employmentDate) {
         this.employmentDate = employmentDate;
+    }
+
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
     }
 }

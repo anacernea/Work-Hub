@@ -28,6 +28,7 @@ const EMPTY_FORM = {
     status: "ACTIV",
     birthday: "",
     employmentDate: "",
+    jobTitle: "",
     teamId: null,
     approverId: null,
 };
@@ -152,6 +153,7 @@ export default function AdminUsers({ embedded = false }) {
             status: u.status ?? "ACTIV",
             birthday: u.birthday ?? "",
             employmentDate: u.employmentDate ?? "",
+            jobTitle: u.jobTitle ?? "",
             teamId: u.team ? String(u.team.teamId) : null,
             approverId: u.approver ? String(u.approver.userId) : null,
         });
@@ -181,6 +183,7 @@ export default function AdminUsers({ embedded = false }) {
                 status: form.status,
                 birthday: form.birthday || null,
                 employmentDate: form.employmentDate || null,
+                jobTitle: form.jobTitle.trim() || null,
                 team: form.teamId ? { teamId: Number(form.teamId) } : null,
                 approver: form.approverId ? { userId: Number(form.approverId) } : null,
             };
@@ -259,6 +262,7 @@ export default function AdminUsers({ embedded = false }) {
                         { accessor: "lastName", title: "Nume", render: (r) => `${r.lastName} ${r.firstName}`, width: 160 },
                         { accessor: "email", title: "Email" },
                         { accessor: "profileLabel", title: "Rol", width: 120 },
+                        { accessor: "jobTitle", title: "Funcție", width: 140, render: (r) => r.__raw.jobTitle ?? "—" },
                         { accessor: "employmentTypeLabel", title: "Contract", width: 120 },
                         { accessor: "statusLabel", title: "Status", width: 60 },
                         { accessor: "teamLabel", title: "Echipă", width: 140 },
@@ -428,6 +432,19 @@ export default function AdminUsers({ embedded = false }) {
                                             onChange={(e) => setField("employmentDate", e.target.value)}
                                         />
                                     </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-900 mb-1">
+                                        Funcție
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="ex: Software Engineer"
+                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                        value={form.jobTitle}
+                                        onChange={(e) => setField("jobTitle", e.target.value)}
+                                    />
                                 </div>
 
                                 <div>

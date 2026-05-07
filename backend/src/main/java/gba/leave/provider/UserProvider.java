@@ -133,6 +133,7 @@ public class UserProvider
             oldUser.setStatus(user.getStatus());
             oldUser.setBirthday(user.getBirthday());
             oldUser.setEmploymentDate(user.getEmploymentDate());
+            oldUser.setJobTitle(user.getJobTitle());
 
             if (user.getTeam() != null && user.getTeam().getTeamId() != null) {
                 Team team = teamRepository.findById(user.getTeam().getTeamId())
