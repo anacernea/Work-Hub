@@ -4,12 +4,11 @@ import 'mantine-datatable/styles.layer.css';
 import {Select, NumberInput, TextInput, Notification} from '@mantine/core';
 import {IconCheck, IconSearch, IconX} from "@tabler/icons-react";
 import {useNavigate} from "react-router-dom";
-import {getUsers, getUserStatusOptions} from "../../api/UserApi";
-import {getUserLeaveBalances, updateUserLeaveBalance} from "../../api/LeaveApi";
+import {getUsers, getUserStatusOptions} from "../../../api/UserApi";
+import {getUserLeaveBalances, updateUserLeaveBalance} from "../../../api/LeaveApi";
 
 
-
-export default function AdminUserDays() {
+export default function AdminUserDays({ embedded = false }) {
     const [user, setUser] = useState(null);
     const navigate = useNavigate();
     const [records, setRecords] = useState([]);
@@ -159,11 +158,11 @@ export default function AdminUserDays() {
     }, [message]);
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className={`${embedded ? "" : "min-h-screen bg-gray-50"} flex flex-col`}>
 
             <div className="grid grid-cols-1 gap-3 p-6 lg:flex lg:justify-between lg:items-start lg:p-6">
                 <div>
-<div className="grid grid-cols-1 gap-3 lg:flex lg:items-end lg:gap-3 lg:mb-4">
+                    <div className="grid grid-cols-1 gap-3 lg:flex lg:items-end lg:gap-3 lg:mb-4">
 
                         <div className="flex-1">
                             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">An</p>
@@ -236,17 +235,15 @@ export default function AdminUserDays() {
                     idAccessor="userLeaveBalanceId"
                     records={filteredRecords}
                     columns={[
-                        { accessor: "userLeaveBalanceId", title: "Id" },
-                        { accessor: "userId", title: "Id user" },
-                        { accessor: "lastName", title: "Nume" },
-                        { accessor: "firstName", title: "Prenume" },
-                        { accessor: "userStatus", title: "Status", render: (r) => r.userStatus.charAt(0).toUpperCase() + r.userStatus.slice(1).toLowerCase() },
-                        { accessor: "leaveTypeName", title: "Tip concediu" },
-                        { accessor: "sourceYear", title: "An" },
-                        { accessor: "balanceType", title: "Tip balanță" },
+                        { accessor: "lastName", title:"Nume", render: (r) => `${r.lastName} ${r.firstName}`},
+                        { accessor: "userStatus", title: "Status", width: 100, render: (r) => r.userStatus.charAt(0).toUpperCase() + r.userStatus.slice(1).toLowerCase()},
+                        { accessor: "leaveTypeName", title: "Tip concediu"},
+                        { accessor: "sourceYear", title: "An", width: 80},
+                        { accessor: "balanceType", title: "Tip balanță", width: 120 },
                         {
                             accessor: "grantedDays",
                             title: "Zile acordate",
+                            width: 130,
                             render: (record) => (
                                 <NumberInput
                                     value={Number(record.grantedDays ?? 0)}
@@ -259,12 +256,13 @@ export default function AdminUserDays() {
                                 />
                             ),
                         },
-                        { accessor: "usedDays", title: "Zile utilizate" },
-                        { accessor: "remainingDays", title: "Zile rămase" },
-                        { accessor: "validFrom", title: "Valabil de la" },
+                        { accessor: "usedDays", title: "Zile utilizate", width: 120 },
+                        { accessor: "remainingDays", title: "Zile rămase", width: 110 },
+                        { accessor: "validFrom", title: "Valabil de la", width: 120 },
                         {
                             accessor: "validUntil",
                             title: "Valabil până la",
+                            width: 150,
                             render: (record) => (
                                 <input
                                     type="date"

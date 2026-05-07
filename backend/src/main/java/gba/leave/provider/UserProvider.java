@@ -112,7 +112,7 @@ public class UserProvider
         Company company = request.getCompany();
         User user = request.getUser();
         user.setCompany(company);
-        user.setProfile(UserProfile.ADMIN);
+        user.setProfile(UserProfile.ADMIN_MANAGER);
         user.setPassword(passwordEncryptionService.encryptPassword(request.getPassword()));
         user.setStatus(UserStatus.ACTIV);
         return userRepository.save(user);

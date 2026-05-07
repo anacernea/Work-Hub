@@ -91,7 +91,7 @@ export default function LeaveCalendar({onDaysCalculated, onRangeSelect, ranges =
                         backgroundColor: bg,
                         boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.04)',
                     },
-                    title: r.leaveTypeName
+                    title: [r.personName, r.leaveTypeName].filter(Boolean).join(' – ')
                 };
             }
         }

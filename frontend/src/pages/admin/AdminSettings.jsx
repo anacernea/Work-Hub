@@ -6,17 +6,24 @@ import { IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { LoadingOverlay, Select } from "@mantine/core";
 import { getCompanySettingsByCompanyId,updateCalendarVisibleForEveryone, updateManagerLeaveApprovalFlow,} from "../../api/CompanyApi";
 import { getLeaveTypes, addLeaveType, updateLeaveType, getFreeDays, addFreeDay, updateFreeDay, deleteFreeDay,} from "../../api/LeaveApi";
+import AdminTeams from "./components/AdminTeams";
+import AdminUsers from "./components/AdminUsers";
+import AdminUserDays from "./components/AdminUserDays";
 
 const TABS = [
-    { key: "general", label: "Setări generale" },
+    { key: "employees", label: "Angajați" },
+    { key: "userDays", label: "Zile concediu" },
+    { key: "teams", label: "Echipe" },
     { key: "leaveTypes", label: "Tipuri de concediu" },
     { key: "freeDays", label: "Zile libere" },
+    { key: "reports", label: "Rapoarte" },
+    { key: "general", label: "Setări generale" },
 ];
 
 export default function AdminSettings() {
     const navigate = useNavigate();
     const [companyId, setCompanyId] = useState(null);
-    const [activeTab, setActiveTab] = useState("general");
+    const [activeTab, setActiveTab] = useState("employees");
 
     // general settings
     const [settings, setSettings] = useState(null);
@@ -256,6 +263,15 @@ export default function AdminSettings() {
 
             <div className="px-6 py-6">
 
+                {/* TAB - Teams */}
+                {activeTab === "teams" && <AdminTeams embedded />}
+
+                {/* TAB - Employees */}
+                {activeTab === "employees" && <AdminUsers embedded />}
+
+                {/* TAB - User Days */}
+                {activeTab === "userDays" && <AdminUserDays embedded />}
+
                 {/* TAB 1 - General Settings */}
                 {activeTab === "general" && (
                     <div className="flex flex-col gap-5 max-w-2xl">
@@ -308,8 +324,7 @@ export default function AdminSettings() {
                 {/* TAB 2 - Leave Types */}
                 {activeTab === "leaveTypes" && (
                     <div>
-                        <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-xl font-semibold text-gray-800">Tipuri de Concediu</h2>
+                        <div className="flex justify-end items-center mb-4">
                             <button
                                 onClick={openAddLt}
                                 className="bg-[#a40433] text-white px-5 py-2 rounded hover:bg-[#87032a] transition"
@@ -359,11 +374,17 @@ export default function AdminSettings() {
                     </div>
                 )}
 
+                {/* TAB - Reports */}
+                {activeTab === "reports" && (
+                    <div className="text-gray-500 text-sm">
+                        Rapoarte
+                    </div>
+                )}
+
                 {/* TAB 3 - Free Days */}
                 {activeTab === "freeDays" && (
                     <div>
-                        <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-xl font-semibold text-gray-800">Zile Libere</h2>
+                        <div className="flex justify-end items-center mb-4">
                             <button
                                 onClick={openAddFd}
                                 className="bg-[#a40433] text-white px-5 py-2 rounded hover:bg-[#87032a] transition"

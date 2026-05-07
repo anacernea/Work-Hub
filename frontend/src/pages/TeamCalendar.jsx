@@ -303,7 +303,7 @@ export default function TeamCalendar() {
             <div className="px-10 pt-6 pb-2" />
 
             {selectedMonth === currentMonthKey && !prevMonthValidated && (
-                <div className="px-10 mt-4">
+                <div className="px-10 mt-4 mb-4">
                     <Notification withCloseButton={false}>Validează zilele de concediu din luna trecută, pentru a putea beneficia de bonuri de masă!</Notification>
                 </div>
             )}
@@ -329,7 +329,7 @@ export default function TeamCalendar() {
 
 
             {/* TABEL */}
-            <div className="px-10 pb-10">
+            <div className="px-4 pb-10">
                 <div className="overflow-x-auto">
                     <Table withTableBorder withColumnBorders stickyHeader>
                         <Table.Thead>
@@ -337,25 +337,24 @@ export default function TeamCalendar() {
                                 <Table.Th
                                     //style={{minWidth: 200, background: "#a40433", color: "white", position: "sticky", left: 0, zIndex: 2, borderRight: "1px solid #dee2e6"}}
                                     style={{
-                                        minWidth: 200,
-                                        background: "#a40433",
-                                        color: "white",
+                                        minWidth: 150,
+                                        background: "#ffffff",
+                                        color: "black",
                                         position: "sticky",
                                         left: 0,
                                         zIndex: 3,
-                                        borderRight: "1px solid #dee2e6",
-                                        boxShadow: "1px 0 0 #dee2e6"
+                                        boxShadow: "2px 0 0 #adb5bd"
                                     }}
                                 >
-                                    Angajat
+                            
                                 </Table.Th>
 
                                 {days.map((day) => (
                                     <Table.Th
                                         key={day}
-                                        style={{background: isNonWorkingDay(day)? "#ffffff" : "#a40433",
-                                            color: isNonWorkingDay(day)? "black": "white",
-                                            textAlign: "center", minWidth: 50,}}
+                                        style={{background: "#ffffff",
+                                            color: "black",
+                                            textAlign: "center", minWidth: 34,}}
                                     >
                                         <div className="flex flex-col items-center leading-none">
                                             <span className="text-[10px]">{getWeekday(day)}</span>
@@ -365,10 +364,10 @@ export default function TeamCalendar() {
                                 ))}
                                 <Table.Th
                                     style={{
-                                        background: "#a40433",
-                                        color: "white",
+                                        background: "#ffffff",
+                                        color: "black",
                                         textAlign: "center",
-                                        minWidth: 90,
+                                        minWidth: 62,
                                     }}
                                 >
                                     Total ore
@@ -387,7 +386,7 @@ export default function TeamCalendar() {
                                             left: 0,
                                             background: "white",
                                             zIndex: 2,
-                                            borderRight: "1px solid #dee2e6",
+                                            boxShadow: "2px 0 0 #adb5bd",
                                         }}
                                     >
                                         <div className="flex items-center justify-between gap-3">
@@ -417,11 +416,11 @@ export default function TeamCalendar() {
                                                     disabled={validatingUserId === user.userId || !validationWindowOpen}
                                                     className={`text-xs px-2 py-1 rounded text-white disabled:opacity-60 ${
                                                         userHasValidated(user.userId)
-                                                            ? "bg-[#a40433] hover:bg-[#8f032c]"
+                                                            ? "bg-gray-500 hover:bg-gray-600"
                                                             : "bg-[#32a852] hover:bg-[#2b8f46]"
                                                     } ${
                                                         userHasValidated(user.userId)
-                                                            ? "disabled:hover:bg-[#a40433]"
+                                                            ? "disabled:hover:bg-gray-500"
                                                             : "disabled:hover:bg-[#32a852]"
                                                     }`}
                                                     title={
@@ -455,7 +454,7 @@ export default function TeamCalendar() {
                                             return (
                                                 <Table.Td key={day} style={{background: isNonWorkingDay(day)? "#ffffff" : "#f3f2f2", textAlign: "center", padding: 6}}>
                                                     <div
-                                                        style={{width: 12, height: 12, borderRadius: "50%", backgroundColor: getLeaveTypeColor(leaveTypeId, leaveTypeTemplateMap[leaveTypeId]), margin: "auto",}}
+                                                        style={{width: 10, height: 10, borderRadius: "50%", backgroundColor: getLeaveTypeColor(leaveTypeId, leaveTypeTemplateMap[leaveTypeId]), margin: "auto",}}
                                                     />
                                                 </Table.Td>
                                             );
@@ -476,7 +475,7 @@ export default function TeamCalendar() {
                                             background: "#f3f2f2",
                                             fontWeight: 700,
                                             textAlign: "center",
-                                            padding: 6,
+                                            padding: 3,
                                         }}
                                     >
                                         {getTotalWorkedHoursForUser(user.userId)}
@@ -486,7 +485,7 @@ export default function TeamCalendar() {
                             ))}
                             <Table.Tr>
                                 <Table.Td
-                                    style={{fontWeight: 600, background: "#a40433", color: "white", position: "sticky", left: 0, zIndex: 2, borderRight: "1px solid #dee2e6"}}
+                                    style={{fontWeight: 600, background: "#ffffff", color: "black", position: "sticky", left: 0, zIndex: 2, boxShadow: "2px 0 0 #adb5bd"}}
                                 >
                                     Total persoane în concediu
                                 </Table.Td>
@@ -505,7 +504,7 @@ export default function TeamCalendar() {
                                         return(
                                             <Table.Td
                                                 key={day}
-                                                style={{fontWeight: 600, background: "#a40433", color: "white", textAlign: "center", padding: 6}}
+                                                style={{fontWeight: 600, background: "#ffffff", color: "black", textAlign: "center", padding: 6}}
                                             >
                                                 -
                                             </Table.Td>
@@ -514,7 +513,7 @@ export default function TeamCalendar() {
 
                                         <Table.Td
                                             key={day}
-                                            style={{fontWeight: 600, background: "#a40433", color: "white", textAlign: "center", padding: 6}}
+                                            style={{fontWeight: 600, background: "#ffffff", color: "black", textAlign: "center", padding: 6}}
                                         >
                                             {getEmployeesOnLeaveCount(day)}
                                         </Table.Td>
@@ -523,8 +522,8 @@ export default function TeamCalendar() {
                                 <Table.Td
                                     style={{
                                         fontWeight: 600,
-                                        background: "#a40433",
-                                        color: "white",
+                                        background: "#ffffff",
+                                        color: "black",
                                         textAlign: "center",
                                         padding: 6,
                                     }}
@@ -534,7 +533,7 @@ export default function TeamCalendar() {
 
                             </Table.Tr>
 
-                            <Table.Tr>
+                            {/* <Table.Tr>
                                 <Table.Td
                                     style={{
                                         fontWeight: 600,
@@ -575,7 +574,7 @@ export default function TeamCalendar() {
                                 >
                                     {getGrandTotalWorkedHours()}
                                 </Table.Td>
-                            </Table.Tr>
+                            </Table.Tr> */}
 
                         </Table.Tbody>
                     </Table>

@@ -1,15 +1,12 @@
 import {BrowserRouter as Router, Routes, Route, useLocation} from 'react-router-dom';
 import { useState } from 'react';
 import Login from './pages/login/Login';
-import AdminUserDays from "./pages/admin/AdminUserDays";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminTeams from "./pages/admin/AdminTeams";
 import AdminSettings from "./pages/admin/AdminSettings";
-import ChangePassword from "./pages/login/ChangePassword";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import Register from "./pages/login/Register";
 import Dashboard from "./pages/Dashboard";
 import TeamCalendar from "./pages/TeamCalendar";
-import ManagerApprovals from "./pages/manager/ManagerApprovals";
+import ManagerDashboard from "./pages/manager/ManagerDashboard";
 import ManagerTeam from "./pages/manager/ManagerTeam";
 import UserProfile from "./pages/UserProfile";
 import LandingPage from "./pages/LandingPage";
@@ -41,14 +38,11 @@ function AppLayout() {
                             <Route path="/" element={<LandingPage />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
-                            <Route path="/change-password" element={<ChangePassword />} />
                             <Route path="/dashboard" element={<Dashboard />} />
-                            <Route path="/admin/user-days" element={<AdminUserDays />} />
-                            <Route path="/admin/users" element={<AdminUsers />} />
-                            <Route path="/admin/teams" element={<AdminTeams />} />
                             <Route path="/admin/settings" element={<AdminSettings />} />
+                            <Route path="/admin/dashboard" element={<AdminDashboard />} />
                             <Route path="/team-calendar" element={<TeamCalendar />} />
-                            <Route path="/manager/approvals" element={<ManagerApprovals />} />
+                            <Route path="/manager/dashboard" element={<ManagerDashboard />} />
                             <Route path="/manager/team" element={<ManagerTeam />} />
                             <Route path="/profile" element={<UserProfile />} />
                         </Routes>

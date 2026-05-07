@@ -4,10 +4,10 @@ import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
 import { IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { LoadingOverlay, Select } from "@mantine/core";
-import { getTeams, addTeam, updateTeam, deleteTeam } from "../../api/CompanyApi";
-import { getUsers } from "../../api/UserApi";
+import { getTeams, addTeam, updateTeam, deleteTeam } from "../../../api/CompanyApi";
+import { getUsers } from "../../../api/UserApi";
 
-export default function AdminTeams() {
+export default function AdminTeams({ embedded = false }) {
     const navigate = useNavigate();
     const [companyId, setCompanyId] = useState(null);
 
@@ -131,12 +131,11 @@ export default function AdminTeams() {
     );
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="px-6 pt-6 pb-2" />
+        <div className={embedded ? "" : "min-h-screen bg-gray-50"}>
+            {!embedded && <div className="px-6 pt-6 pb-2" />}
 
-            <div className="px-6 py-6">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold text-gray-800">Lista echipelor</h2>
+            <div className={embedded ? "" : "px-6 py-6"}>
+                <div className="flex justify-end items-center mb-4">
                     <button
                         onClick={openAdd}
                         className="bg-[#a40433] text-white px-5 py-2 rounded hover:bg-[#87032a] transition"
@@ -156,8 +155,7 @@ export default function AdminTeams() {
                         idAccessor="teamId"
                         records={records}
                         columns={[
-                            { accessor: "teamId", title: "Id", width: 70 },
-                            { accessor: "name", title: "Nume echipă"},
+                            { accessor: "name", title: "Nume echipă" },
                             { accessor: "managerLabel", title: "Manager", width: 220 },
                             {
                                 accessor: "actions",

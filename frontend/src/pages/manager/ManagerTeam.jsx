@@ -3,9 +3,19 @@ import { DataTable } from "mantine-datatable";
 import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
 import { getUsersByTeam } from "../../api/UserApi";
+import TeamUserDays from "./components/TeamUserDays";
+import TeamHistory from "./components/TeamHistory";
+
+const TABS = [
+    { key: 'echipa',   label: 'Echipă' },
+    { key: 'zile',     label: 'Zile concediu' },
+    { key: 'istoric',  label: 'Istoric' },
+    { key: 'rapoarte', label: 'Rapoarte' },
+];
 
 export default function ManagerTeam() {
     const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState('echipa');
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [teamName, setTeamName] = useState(null);
@@ -25,9 +35,7 @@ export default function ManagerTeam() {
         try {
             const data = await getUsersByTeam();
             setMembers(data);
-            if (data.length > 0 && data[0].team) {
-                setTeamName(data[0].team.name);
-            }
+            if (data.length > 0 && data[0].team) setTeamName(data[0].team.name);
         } finally {
             setLoading(false);
         }
@@ -50,34 +58,58 @@ export default function ManagerTeam() {
         <div className="min-h-screen bg-gray-50">
             <div className="px-6 pt-6 pb-2" />
 
-            <div className="px-6 py-6">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold text-gray-800">Membri</h2>
-                    <span className="text-sm text-gray-500">{members.length} {members.length === 1 ? "membru" : "membri"}</span>
+            {/* Tabs */}
+            <div className="px-6 mt-4 border-b border-gray-200">
+                <div className="flex">
+                    {TABS.map(tab => (
+                        <button
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key)}
+                            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition border-b-2 -mb-px ${
+                                activeTab === tab.key
+                                    ? 'border-[#a40433] text-[#a40433]'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
                 </div>
+            </div>
 
-                <div className="bg-gray-50 flex flex-col">
-                    <DataTable
-                        withTableBorder
-                        borderRadius="sm"
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        fetching={loading}
-                        idAccessor="userId"
-                        records={records}
-                        noRecordsText="Nu există membri în echipă."
-                        columns={[
-                            { accessor: "userId", title: "Id", width: 70 },
-                            { accessor: "lastName", title: "Nume" },
-                            { accessor: "firstName", title: "Prenume" },
-                            { accessor: "email", title: "Email" },
-                            { accessor: "profileLabel", title: "Rol", width: 140 },
-                            { accessor: "employmentTypeLabel", title: "Tip angajare", width: 150 },
-                            { accessor: "statusLabel", title: "Status", width: 110 },
-                        ]}
-                    />
-                </div>
+            <div className="px-6 py-6">
+
+                {activeTab === 'echipa' && (
+                    <>
+                        <DataTable
+                            withTableBorder
+                            borderRadius="sm"
+                            withColumnBorders
+                            striped
+                            highlightOnHover
+                            fetching={loading}
+                            idAccessor="userId"
+                            records={records}
+                            noRecordsText="Nu există membri în echipă."
+                            columns={[
+                                { accessor: "lastName", title: "Nume", render: (r) => `${r.lastName} ${r.firstName}` },
+                                { accessor: "email",               title: "Email"                    },
+                                { accessor: "profileLabel",        title: "Rol",          width: 140 },
+                                { accessor: "employmentTypeLabel", title: "Tip angajare", width: 150 },
+                                { accessor: "statusLabel",         title: "Status",       width: 110 },
+                            ]}
+                        />
+                    </>
+                )}
+
+                {activeTab === 'zile' && <TeamUserDays />}
+
+                {activeTab === 'istoric' && <TeamHistory />}
+
+                {activeTab === 'rapoarte' && (
+                    <p className="text-gray-500 text-sm">Rapoarte</p>
+                )}
+
             </div>
         </div>
     );

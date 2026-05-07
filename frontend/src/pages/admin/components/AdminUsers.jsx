@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "mantine-datatable";
 import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
-import { getUsers, addUser, updateUser, getUserStatusOptions } from "../../api/UserApi";
-import { getTeams } from "../../api/CompanyApi";
+import { getUsers, addUser, updateUser, getUserStatusOptions } from "../../../api/UserApi";
+import { getTeams } from "../../../api/CompanyApi";
 import { IconPencil, IconSearch, IconX } from "@tabler/icons-react";
 import { LoadingOverlay, Select, TextInput } from "@mantine/core";
 
@@ -32,7 +32,7 @@ const EMPTY_FORM = {
     approverId: null,
 };
 
-export default function AdminUsers() {
+export default function AdminUsers({ embedded = false }) {
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const [teams, setTeams] = useState([]);
@@ -200,7 +200,7 @@ export default function AdminUsers() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className={`${embedded ? "" : "min-h-screen bg-gray-50"} flex flex-col`}>
             <LoadingOverlay
                 visible={loadingSave}
                 zIndex={2000}
@@ -256,17 +256,15 @@ export default function AdminUsers() {
                     idAccessor={(r) => `${r.userId}`}
                     records={filteredRecords}
                     columns={[
-                        { accessor: "userId", title: "Id", width: 70 },
-                        { accessor: "lastName", title: "Nume" },
-                        { accessor: "firstName", title: "Prenume" },
+                        { accessor: "lastName", title: "Nume", render: (r) => `${r.lastName} ${r.firstName}`, width: 160 },
                         { accessor: "email", title: "Email" },
-                        { accessor: "profileLabel", title: "Profil", width: 140 },
+                        { accessor: "profileLabel", title: "Rol", width: 120 },
                         { accessor: "employmentTypeLabel", title: "Contract", width: 120 },
-                        { accessor: "statusLabel", title: "Status", width: 100 },
+                        { accessor: "statusLabel", title: "Status", width: 60 },
                         { accessor: "teamLabel", title: "Echipă", width: 140 },
                         { accessor: "approverLabel", title: "Approver", width: 160 },
-                        { accessor: "birthday", title: "Data nașterii", width: 130 },
-                        { accessor: "employmentDate", title: "Data angajării", width: 130 },
+                        { accessor: "birthday", title: "Data nașterii", width: 100 },
+                        { accessor: "employmentDate", title: "Data angajării", width: 100},
                         {
                             accessor: "actions",
                             title: "Editează",

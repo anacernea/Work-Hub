@@ -154,10 +154,10 @@ export default function UserProfile() {
 
                         {isAdmin && (
                             <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                                <h2 className="text-lg font-semibold text-gray-800 mb-4">Date companie</h2>
+                                <h2 className="text-lg font-semibold text-gray-800 mb-4">Date organizație</h2>
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                                        Nume companie
+                                        Nume organizație
                                     </label>
                                     {editingCompany ? (
                                         <div className="flex gap-2 items-center">
@@ -211,7 +211,7 @@ export default function UserProfile() {
                         </div>
 
                         <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                            <h2 className="text-lg font-semibold text-gray-800 mb-4">Date echipă</h2>
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">Date echipă din care faci parte</h2>
                             <div className="grid grid-cols-2 gap-x-8 gap-y-4">
                                 <InfoRow label="Echipă" value={user.team?.name} />
                                 <InfoRow
@@ -247,7 +247,7 @@ export default function UserProfile() {
                         </div>
 
                         {filteredRequests.length === 0 ? (
-                            <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm text-center text-sm text-gray-400">
+                            <div className="text-gray-500 text-sm">
                                 Nu există cereri de concediu pentru {selectedYear}.
                             </div>
                         ) : (

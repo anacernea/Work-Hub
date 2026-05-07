@@ -90,12 +90,11 @@ export function Navbar({ collapsed, onToggle }) {
                             </p>
                         )}
                         {collapsed && <div className="my-2 border-t border-gray-100" />}
-
                         <NavItem
-                            to="/manager/approvals"
+                            to="/manager/dashboard"
                             icon={CheckSquare}
-                            label="Aprobări"
-                            active={isActiveExact("/manager/approvals")}
+                            label="Gestionare concedii"
+                            active={isActiveExact("/manager/dashboard")}
                         />
                         <NavItem
                             to="/manager/team"
@@ -114,29 +113,16 @@ export function Navbar({ collapsed, onToggle }) {
                             </p>
                         )}
                         {collapsed && <div className="my-2 border-t border-gray-100" />}
-
                         <NavItem
-                            to="/admin/user-days"
+                            to="/admin/dashboard"
                             icon={File}
-                            label="Zile concediu"
-                            active={isActiveExact("/admin/user-days")}
-                        />
-                        <NavItem
-                            to="/admin/users"
-                            icon={Users}
-                            label="Angajați"
-                            active={isActiveExact("/admin/users")}
-                        />
-                        <NavItem
-                            to="/admin/teams"
-                            icon={UsersRound}
-                            label="Echipe"
-                            active={isActiveExact("/admin/teams")}
+                            label="Panou"
+                            active={isActiveExact("/admin/dashboard")}
                         />
                         <NavItem
                             to="/admin/settings"
                             icon={Settings}
-                            label="Setări"
+                            label="Administrare"
                             active={isActiveExact("/admin/settings")}
                         />
                     </>

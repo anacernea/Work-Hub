@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
-import { formatDateRo } from '../../utils/dateUtils';
-import { getLeaveTypeColor } from '../../utils/colorsUtils';
-import { getLeaveRequestsByApproverId, updateLeaveRequest } from '../../api/LeaveApi';
+import { formatDateRo } from '../../../utils/dateUtils';
+import { getLeaveTypeColor } from '../../../utils/colorsUtils';
+import { getLeaveRequestsByApproverId, updateLeaveRequest } from '../../../api/LeaveApi';
 
 const STATUS_BADGE = {
     PENDING:  { label: 'În așteptare', cls: 'bg-yellow-100 text-yellow-800' },
@@ -19,7 +19,7 @@ const TABS = [
     { key: 'CANCELLED', label: 'Anulate' },
 ];
 
-export default function ManagerApprovals() {
+export default function ManagerApprovals({ embedded = false, onRequestsLoaded, onPreviewRequest, previewRequestId }) {
     const [requests, setRequests] = useState([]);
     const [activeTab, setActiveTab] = useState('PENDING');
     const [message, setMessage] = useState(null);
@@ -42,6 +42,10 @@ export default function ManagerApprovals() {
             return () => clearTimeout(timer);
         }
     }, [message]);
+
+    useEffect(() => {
+        if (onRequestsLoaded) onRequestsLoaded(requests);
+    }, [requests]);
 
     const fetchRequests = async (approverId) => {
         try {
@@ -92,7 +96,7 @@ export default function ManagerApprovals() {
     const countPending = requests.filter(r => r.status === 'PENDING').length;
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className={embedded ? '' : 'min-h-screen bg-gray-50'}>
             <LoadingOverlay
                 visible={isLoading}
                 zIndex={2000}
@@ -100,10 +104,10 @@ export default function ManagerApprovals() {
                 loaderProps={{ type: 'oval', size: 'lg' }}
             />
 
-            <div className="px-6 pt-6 pb-2" />
+            {!embedded && <div className="px-6 pt-6 pb-2" />}
 
             {/* Tabs */}
-            <div className="px-6 mt-4 border-b border-gray-200">
+            <div className={`${embedded ? '' : 'px-6 mt-4'} border-b border-gray-200`}>
                 <div className="flex">
                     {TABS.map(tab => (
                         <button
@@ -125,7 +129,7 @@ export default function ManagerApprovals() {
                 </div>
             </div>
 
-            <div className="px-6 py-6">
+            <div className={embedded ? 'py-6' : 'px-6 py-6'}>
 
             {message && (
                 <div className="mb-4">
@@ -189,22 +193,37 @@ export default function ManagerApprovals() {
                                         </div>
 
                                         {/* Action buttons (pt pending)*/}
-                                        {req.status === 'PENDING' && !isPanelOpen && (
-                                            <div className="flex flex-col gap-2 w-28 shrink-0">
+                                        <div className="flex flex-col gap-2 w-36 shrink-0">
+                                            {req.status === 'PENDING' && !isPanelOpen && (
+                                                <>
+                                                    <button
+                                                        onClick={() => openReview(req.leaveRequestId, 'APPROVED')}
+                                                        className="w-full py-1.5 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+                                                    >
+                                                        Aprobă
+                                                    </button>
+                                                    <button
+                                                        onClick={() => openReview(req.leaveRequestId, 'REJECTED')}
+                                                        className="w-full py-1.5 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+                                                    >
+                                                        Respinge
+                                                    </button>
+                                                </>
+                                            )}
+                                            {onPreviewRequest && (
                                                 <button
-                                                    onClick={() => openReview(req.leaveRequestId, 'APPROVED')}
-                                                    className="w-full py-1.5 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+                                                    onClick={() => onPreviewRequest(
+                                                        previewRequestId === req.leaveRequestId ? null : req
+                                                    )}
+                                                    className={`w-full py-1.5 text-sm font-medium rounded-lg transition border
+                                                        ${previewRequestId === req.leaveRequestId
+                                                            ? 'bg-amber-400 text-white border-amber-400'
+                                                            : 'bg-white text-amber-600 border-amber-400 hover:bg-amber-50'}`}
                                                 >
-                                                    Aprobă
+                                                    {previewRequestId === req.leaveRequestId ? 'Ascunde' : 'Vizualizează în calendar'}
                                                 </button>
-                                                <button
-                                                    onClick={() => openReview(req.leaveRequestId, 'REJECTED')}
-                                                    className="w-full py-1.5 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
-                                                >
-                                                    Respinge
-                                                </button>
-                                            </div>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Panel (pt comentariu)*/}
