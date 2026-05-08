@@ -1,5 +1,6 @@
 package gba.leave.provider;
 
+import gba.leave.constants.UserEmploymentType;
 import gba.leave.entity.Company;
 import gba.leave.entity.CompanySettings;
 import gba.leave.exceptions.BusinessException;
@@ -13,6 +14,9 @@ public class CompanySettingsProvider
 {
     @Autowired
     CompanySettingsRepository companySettingsRepository;
+
+    @Autowired
+    private WorkLogProvider workLogProvider;
 
     @Value("${default-full-time-hours}")
     private Integer defaultFullTimeHours;
@@ -38,7 +42,9 @@ public class CompanySettingsProvider
         CompanySettings settings = companySettingsRepository.findById(companyId)
                 .orElseThrow(() -> new BusinessException("CompanySettings not found", "COMPANY_SETTINGS_NOT_FOUND"));
         settings.setFullTimeHours(value);
-        return companySettingsRepository.save(settings);
+        CompanySettings saved = companySettingsRepository.save(settings);
+        workLogProvider.updateWorkLogsFromTodayForCompany(companyId, UserEmploymentType.FULL_TIME, value);
+        return saved;
     }
 
     public CompanySettings updatePartTimeHours(Integer companyId, Integer value)
@@ -46,7 +52,9 @@ public class CompanySettingsProvider
         CompanySettings settings = companySettingsRepository.findById(companyId)
                 .orElseThrow(() -> new BusinessException("CompanySettings not found", "COMPANY_SETTINGS_NOT_FOUND"));
         settings.setPartTimeHours(value);
-        return companySettingsRepository.save(settings);
+        CompanySettings saved = companySettingsRepository.save(settings);
+        workLogProvider.updateWorkLogsFromTodayForCompany(companyId, UserEmploymentType.PART_TIME, value);
+        return saved;
     }
 
     public CompanySettings addCompanySettingsForCompany(Company company)

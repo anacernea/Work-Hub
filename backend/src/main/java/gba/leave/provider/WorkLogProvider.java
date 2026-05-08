@@ -18,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import gba.leave.constants.UserEmploymentType;
+import gba.leave.constants.UserStatus;
 import gba.leave.constants.WorkLogStatus;
 import gba.leave.entity.Company;
 import gba.leave.entity.CompanySettings;
@@ -321,6 +322,28 @@ public class WorkLogProvider {
         }
 
         return workLogRepository.saveAll(logs);
+    }
+
+    @Transactional
+    public void updateWorkLogsFromTodayForCompany(Integer companyId, UserEmploymentType employmentType, Integer newHours) {
+        LocalDate today = LocalDate.now();
+        LocalDate future = today.plusMonths(7);
+
+        List<WorkLog> logs = workLogRepository.findByUser_Company_CompanyIdAndUser_EmploymentTypeAndUser_StatusAndDateBetween(companyId, employmentType, UserStatus.ACTIV, today, future);
+
+        for (WorkLog workLog : logs) {
+            LocalDate date = workLog.getDate();
+            boolean isWeekend = (date.getDayOfWeek() == DayOfWeek.SATURDAY) || (date.getDayOfWeek() == DayOfWeek.SUNDAY);
+            if (isWeekend) continue;
+
+            if (workLog.getWorkedHours() != null && workLog.getWorkedHours() > 0) {
+                workLog.setWorkedHours(newHours);
+            } else if (workLog.getLeaveHours() != null && workLog.getLeaveHours() > 0) {
+                workLog.setLeaveHours(newHours);
+            }
+        }
+
+        workLogRepository.saveAll(logs);
     }
 
     public WorkLogStatus getStatusByMonthAndUser(YearMonth month, Integer userId)

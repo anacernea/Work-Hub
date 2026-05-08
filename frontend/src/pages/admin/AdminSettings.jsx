@@ -310,7 +310,7 @@ export default function AdminSettings() {
                                 </div>
 
                                 <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                                    <h2 className="text-lg font-semibold text-gray-800 mb-4">Setări pontaj</h2>
+                                    <h2 className="text-lg font-semibold text-gray-800 mb-4">Setări Pontaj</h2>
                                     <div className="flex flex-col gap-4">
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-1">
