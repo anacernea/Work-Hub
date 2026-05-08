@@ -65,11 +65,19 @@ public class CompanyController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/updateManagerLeaveApprovalFlow/{companyId}/{value}")
+    @PutMapping("/updateFullTimeHours/{companyId}/{value}")
     @ResponseStatus(HttpStatus.OK)
-    public CompanySettings updateManagerLeaveApprovalFlow(@PathVariable("companyId") Integer companyId, @PathVariable("value") Boolean value)
+    public CompanySettings updateFullTimeHours(@PathVariable("companyId") Integer companyId, @PathVariable("value") Integer value)
     {
-        return companySettingsService.updateManagerLeaveApprovalFlow(companyId, value);
+        return companySettingsService.updateFullTimeHours(companyId, value);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/updatePartTimeHours/{companyId}/{value}")
+    @ResponseStatus(HttpStatus.OK)
+    public CompanySettings updatePartTimeHours(@PathVariable("companyId") Integer companyId, @PathVariable("value") Integer value)
+    {
+        return companySettingsService.updatePartTimeHours(companyId, value);
     }
 
     //teams

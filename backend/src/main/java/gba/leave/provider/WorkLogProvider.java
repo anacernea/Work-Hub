@@ -20,16 +20,20 @@ import org.springframework.stereotype.Component;
 import gba.leave.constants.UserEmploymentType;
 import gba.leave.constants.WorkLogStatus;
 import gba.leave.entity.Company;
+import gba.leave.entity.CompanySettings;
 import gba.leave.entity.FreeDay;
 import gba.leave.entity.LeaveRequest;
 import gba.leave.entity.User;
 import gba.leave.entity.WorkLog;
 import gba.leave.entity.WorkLogId;
 import gba.leave.exceptions.BusinessException;
+import gba.leave.repository.CompanySettingsRepository;
 import gba.leave.repository.FreeDayRepository;
 import gba.leave.repository.LeaveRequestRepository;
 import gba.leave.repository.UserRepository;
 import gba.leave.repository.WorkLogRepository;
+
+import java.util.HashMap;
 
 
 @Component
@@ -51,11 +55,22 @@ public class WorkLogProvider {
     @Autowired
     private UserLeaveBalanceProvider userLeaveBalanceProvider;
 
-    @Value("${worked-hours-full-time}")
-    private Integer workedHoursFullTime;
+    @Autowired
+    private CompanySettingsRepository companySettingsRepository;
 
-    @Value("${worked-hours-part-time}")
-    private Integer workedHoursPartTime;
+    @Value("${default-full-time-hours}")
+    private Integer defaultFullTimeHours;
+
+    @Value("${default-part-time-hours}")
+    private Integer defaultPartTimeHours;
+
+
+    private int getWorkedHours(User user) {
+        CompanySettings settings = companySettingsRepository.findById(user.getCompany().getCompanyId()).orElse(null);
+        int fullTimeHours= (settings != null && settings.getFullTimeHours() != null) ? settings.getFullTimeHours() : defaultFullTimeHours;
+        int partTimeHours = (settings != null && settings.getPartTimeHours() != null) ? settings.getPartTimeHours() : defaultPartTimeHours;
+        return user.getEmploymentType() == UserEmploymentType.FULL_TIME ? fullTimeHours : partTimeHours;
+    }
 
     public List<WorkLog> getWorkLogs() {return workLogRepository.findAll();}
 
@@ -109,7 +124,7 @@ public class WorkLogProvider {
 
                         boolean isFreeDay = freeDayDates.contains(date);
                         boolean isWeekend = (date.getDayOfWeek() == DayOfWeek.SATURDAY) || (date.getDayOfWeek() == DayOfWeek.SUNDAY);
-                        int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                        int hours = getWorkedHours(user);
 
                         if(isFreeDay || isWeekend)
                         {
@@ -160,7 +175,7 @@ public class WorkLogProvider {
             throw new BusinessException("WorkLog missing for dates: " + missing, "DATA_NOT_FOUND");
         }
 
-        int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+        int hours = getWorkedHours(user);
 
         Set<LocalDate> freeDayDates = freeDayRepository.findByCompanyAndDateBetween(user.getCompany(), startDate, endDate)
                 .stream()
@@ -225,7 +240,7 @@ public class WorkLogProvider {
 
                     boolean isFreeDay = freeDayDates.contains(date);
                     boolean isWeekend = (date.getDayOfWeek() == DayOfWeek.SATURDAY) || (date.getDayOfWeek() == DayOfWeek.SUNDAY);
-                    int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                    int hours = getWorkedHours(user);
 
                     if(isFreeDay || isWeekend)
                     {
@@ -287,7 +302,7 @@ public class WorkLogProvider {
                 } 
                 else if (leaveRequest != null && (workLog.getLeaveHours() == null || workLog.getLeaveHours() == 0)) 
                 {
-                    int hours = workLog.getUser().getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                    int hours = getWorkedHours(workLog.getUser());
                     workLog.setWorkedHours(0);
                     workLog.setLeaveHours(hours);
                     workLog.setLeaveType(leaveRequest.getLeaveType());
@@ -299,7 +314,7 @@ public class WorkLogProvider {
                 else if (!isWeekend) 
                 {
                     User user = workLog.getUser();
-                    int hours = user.getEmploymentType() == UserEmploymentType.FULL_TIME ? workedHoursFullTime : workedHoursPartTime;
+                    int hours = getWorkedHours(user);
                     workLog.setWorkedHours(hours);
                 }
             }

@@ -16,8 +16,12 @@ export function updateCalendarVisibleForEveryone(companyId, value) {
     return apiPut(`/updateCalendarVisibleForEveryone/${companyId}/${value}`, null);
 }
 
-export function updateManagerLeaveApprovalFlow(companyId, value) {
-    return apiPut(`/updateManagerLeaveApprovalFlow/${companyId}/${value}`, null);
+export function updateFullTimeHours(companyId, value) {
+    return apiPut(`/updateFullTimeHours/${companyId}/${value}`, null);
+}
+
+export function updatePartTimeHours(companyId, value) {
+    return apiPut(`/updatePartTimeHours/${companyId}/${value}`, null);
 }
 
 export function updateCompany(companyId, body) {

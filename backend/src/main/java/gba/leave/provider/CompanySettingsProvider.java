@@ -5,6 +5,7 @@ import gba.leave.entity.CompanySettings;
 import gba.leave.exceptions.BusinessException;
 import gba.leave.repository.CompanySettingsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -12,6 +13,12 @@ public class CompanySettingsProvider
 {
     @Autowired
     CompanySettingsRepository companySettingsRepository;
+
+    @Value("${default-full-time-hours}")
+    private Integer defaultFullTimeHours;
+
+    @Value("${default-part-time-hours}")
+    private Integer defaultPartTimeHours;
 
     public CompanySettings getCompanySettingsByCompanyId(Integer companyId)
     {
@@ -26,11 +33,19 @@ public class CompanySettingsProvider
         return companySettingsRepository.save(settings);
     }
 
-    public CompanySettings updateManagerLeaveApprovalFlow(Integer companyId, Boolean value)
+    public CompanySettings updateFullTimeHours(Integer companyId, Integer value)
     {
         CompanySettings settings = companySettingsRepository.findById(companyId)
                 .orElseThrow(() -> new BusinessException("CompanySettings not found", "COMPANY_SETTINGS_NOT_FOUND"));
-        settings.setManagerLeaveApprovalFlow(value);
+        settings.setFullTimeHours(value);
+        return companySettingsRepository.save(settings);
+    }
+
+    public CompanySettings updatePartTimeHours(Integer companyId, Integer value)
+    {
+        CompanySettings settings = companySettingsRepository.findById(companyId)
+                .orElseThrow(() -> new BusinessException("CompanySettings not found", "COMPANY_SETTINGS_NOT_FOUND"));
+        settings.setPartTimeHours(value);
         return companySettingsRepository.save(settings);
     }
 
@@ -39,7 +54,8 @@ public class CompanySettingsProvider
         CompanySettings companySettings = new CompanySettings();
         companySettings.setCompany(company);
         companySettings.setCalendarVisibleForEveryone(true);
-        companySettings.setManagerLeaveApprovalFlow(true);
+        companySettings.setFullTimeHours(defaultFullTimeHours);
+        companySettings.setPartTimeHours(defaultPartTimeHours);
         return companySettingsRepository.save(companySettings);
     }
 }

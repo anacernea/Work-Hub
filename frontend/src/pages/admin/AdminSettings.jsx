@@ -3,8 +3,8 @@ import { DataTable } from "mantine-datatable";
 import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
 import { IconPencil, IconTrash, IconX } from "@tabler/icons-react";
-import { LoadingOverlay, Select } from "@mantine/core";
-import { getCompanySettingsByCompanyId,updateCalendarVisibleForEveryone, updateManagerLeaveApprovalFlow,} from "../../api/CompanyApi";
+import { LoadingOverlay, NumberInput, Select } from "@mantine/core";
+import { getCompanySettingsByCompanyId, updateCalendarVisibleForEveryone, updateFullTimeHours, updatePartTimeHours } from "../../api/CompanyApi";
 import { getLeaveTypes, addLeaveType, updateLeaveType, getFreeDays, addFreeDay, updateFreeDay, deleteFreeDay,} from "../../api/LeaveApi";
 import AdminTeams from "./components/AdminTeams";
 import AdminUsers from "./components/AdminUsers";
@@ -28,6 +28,9 @@ export default function AdminSettings() {
     // general settings
     const [settings, setSettings] = useState(null);
     const [savingSettings, setSavingSettings] = useState(false);
+    const [fullTimeHours, setFullTimeHours] = useState(8);
+    const [partTimeHours, setPartTimeHours] = useState(4);
+    const [hoursError, setHoursError] = useState("");
 
     // leave types
     const [leaveTypes, setLeaveTypes] = useState([]);
@@ -56,7 +59,11 @@ export default function AdminSettings() {
         const cId = parsedUser.company?.companyId;
         setCompanyId(cId);
         if (cId) {
-            getCompanySettingsByCompanyId(cId).then(setSettings).catch(console.error);
+            getCompanySettingsByCompanyId(cId).then(s => {
+                setSettings(s);
+                setFullTimeHours(s.fullTimeHours ?? 8);
+                setPartTimeHours(s.partTimeHours ?? 4);
+            }).catch(console.error);
         }
         loadLeaveTypes();
         loadFreeDays();
@@ -95,10 +102,16 @@ export default function AdminSettings() {
         }
     };
 
-    const handleApprovalFlow = async (value) => {
+    const handleSaveHours = async () => {
+        if (!fullTimeHours || fullTimeHours < 1 || !partTimeHours || partTimeHours < 1) {
+            setHoursError("Valorile trebuie să fie numere pozitive.");
+            return;
+        }
+        setHoursError("");
         setSavingSettings(true);
         try {
-            const updated = await updateManagerLeaveApprovalFlow(companyId, value);
+            await updateFullTimeHours(companyId, fullTimeHours);
+            const updated = await updatePartTimeHours(companyId, partTimeHours);
             setSettings(updated);
         } catch (e) {
             console.error(e);
@@ -297,21 +310,43 @@ export default function AdminSettings() {
                                 </div>
 
                                 <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                                    <h2 className="text-lg font-semibold text-gray-800 mb-4">Setări Aprobare Concedii</h2>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                                            Flux de aprobare implicit
-                                        </label>
-                                        <Select
-                                            data={[
-                                                { value: "true", label: "Manager direct" },
-                                                { value: "false", label: "Fără approver" },
-                                            ]}
-                                            value={settings.managerLeaveApprovalFlow ? "true" : "false"}
-                                            onChange={(v) => handleApprovalFlow(v === "true")}
-                                            allowDeselect={false}
-                                        />
-                                
+                                    <h2 className="text-lg font-semibold text-gray-800 mb-4">Setări pontaj</h2>
+                                    <div className="flex flex-col gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                Ore lucrate/zi (full-time)
+                                            </label>
+                                            <NumberInput
+                                                className="w-40"
+                                                min={1}
+                                                value={fullTimeHours}
+                                                onChange={(v) => setFullTimeHours(v)}
+                                                allowDecimal={false}
+                                                allowNegative={false}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                Ore lucrate/zi (part-time)
+                                            </label>
+                                            <NumberInput
+                                                className="w-40"
+                                                min={1}
+                                                value={partTimeHours}
+                                                onChange={(v) => setPartTimeHours(v)}
+                                                allowDecimal={false}
+                                                allowNegative={false}
+                                            />
+                                        </div>
+                                        {hoursError && <p className="text-sm text-red-500">{hoursError}</p>}
+                                        <div>
+                                            <button
+                                                onClick={handleSaveHours}
+                                                className="bg-[#a40433] text-white px-4 py-2 rounded hover:bg-[#87032a] transition text-sm"
+                                            >
+                                                Salvează
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </>

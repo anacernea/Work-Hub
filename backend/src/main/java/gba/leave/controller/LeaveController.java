@@ -1,5 +1,6 @@
 package gba.leave.controller;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import gba.leave.constants.LeaveRequestStatus;
+import gba.leave.exceptions.BusinessException;
 import gba.leave.dto.ReviewLeaveRequestDto;
 import gba.leave.entity.FreeDay;
 import gba.leave.entity.LeaveRequest;
@@ -200,6 +202,12 @@ public class LeaveController {
             leaveRequestService.deleteLeaveRequest(leaveRequestId);
             return;
         }
+
+        if (leaveRequest.getStatus() == LeaveRequestStatus.APPROVED
+                && leaveRequest.getEndDate().isBefore(LocalDate.now())) {
+            throw new BusinessException("Nu poți anula un concediu aprobat care s-a încheiat.", "CANNOT_CANCEL_PAST_LEAVE");
+        }
+
         //update work log
         List<WorkLog> workLogs = workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
 

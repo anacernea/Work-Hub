@@ -108,6 +108,11 @@ export default function Dashboard()
     const handleDaysCalculated = (days) => setRequestedDays(days);
 
     const handleDeleteLeaveRequest = async (leaveRequestId) => {
+        const req = leaveRequests.find(r => r.leaveRequestId === leaveRequestId);
+        if (req?.status === 'APPROVED' && req.endDate && new Date(req.endDate) < new Date(new Date().toDateString())) {
+            setMessage({ text: 'Nu poți anula un concediu aprobat care s-a încheiat.', type: 'error' });
+            return;
+        }
         if (!window.confirm('Sigur vrei să anulezi această cerere?')) return;
         try {
             setDeletingId(leaveRequestId);

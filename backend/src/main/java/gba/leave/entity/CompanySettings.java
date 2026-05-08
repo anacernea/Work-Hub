@@ -22,8 +22,11 @@ public class CompanySettings implements Serializable
     @Column(name = "calendar_visible_for_everyone")
     private Boolean calendarVisibleForEveryone;
 
-    @Column(name = "manager_leave_approval_flow")
-    private Boolean managerLeaveApprovalFlow;
+    @Column(name = "full_time_hours")
+    private Integer fullTimeHours;
+
+    @Column(name = "part_time_hours")
+    private Integer partTimeHours;
 
     public Integer getCompanyId() {
         return companyId;
@@ -49,11 +52,19 @@ public class CompanySettings implements Serializable
         this.calendarVisibleForEveryone = calendarVisibleForEveryone;
     }
 
-    public Boolean getManagerLeaveApprovalFlow() {
-        return managerLeaveApprovalFlow;
+    public Integer getFullTimeHours() {
+        return fullTimeHours;
     }
 
-    public void setManagerLeaveApprovalFlow(Boolean managerLeaveApprovalFlow) {
-        this.managerLeaveApprovalFlow = managerLeaveApprovalFlow;
+    public void setFullTimeHours(Integer fullTimeHours) {
+        this.fullTimeHours = fullTimeHours;
+    }
+
+    public Integer getPartTimeHours() {
+        return partTimeHours;
+    }
+
+    public void setPartTimeHours(Integer partTimeHours) {
+        this.partTimeHours = partTimeHours;
     }
 }

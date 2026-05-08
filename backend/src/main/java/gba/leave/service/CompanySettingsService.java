@@ -22,9 +22,14 @@ public class CompanySettingsService
         return companySettingsProvider.updateCalendarVisibleForEveryone(companyId, value);
     }
 
-    public CompanySettings updateManagerLeaveApprovalFlow(Integer companyId, Boolean value)
+    public CompanySettings updateFullTimeHours(Integer companyId, Integer value)
     {
-        return companySettingsProvider.updateManagerLeaveApprovalFlow(companyId, value);
+        return companySettingsProvider.updateFullTimeHours(companyId, value);
+    }
+
+    public CompanySettings updatePartTimeHours(Integer companyId, Integer value)
+    {
+        return companySettingsProvider.updatePartTimeHours(companyId, value);
     }
 
     public CompanySettings addCompanySettingsForCompany(Company company)
