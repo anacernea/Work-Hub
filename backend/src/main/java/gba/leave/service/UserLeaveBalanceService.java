@@ -50,4 +50,9 @@ public class UserLeaveBalanceService
     {
         return userLeaveBalanceProvider.updateUserLeaveBalance(userLeaveBalanceId, grantedDays, validUntil);
     }
+
+    public void restorePartialUsedDays(Integer leaveRequestId, Integer days)
+    {
+        userLeaveBalanceProvider.restorePartialUsedDays(leaveRequestId, days);
+    }
 }

@@ -6,6 +6,7 @@ import gba.leave.provider.LeaveRequestProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Component
@@ -52,5 +53,10 @@ public class LeaveRequestService {
     public LeaveRequest updateStatus(Integer leaveRequestId, LeaveRequestStatus status)
     {
         return leaveRequestProvider.updateStatus(leaveRequestId, status);
+    }
+
+    public LeaveRequest updateApprovedLeaveRequest(Integer leaveRequestId, LocalDate endDate, Integer requestedDays)
+    {
+        return leaveRequestProvider.updateApprovedLeaveRequest(leaveRequestId, endDate, requestedDays);
     }
 }

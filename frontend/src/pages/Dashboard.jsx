@@ -6,9 +6,9 @@ import {formatDateRo} from '../utils/dateUtils';
 import { getLeaveTypeColor } from "../utils/colorsUtils";
 
 import { Notification, Loader, LoadingOverlay } from '@mantine/core';
-import { IconX, IconCheck, IconTrash } from '@tabler/icons-react';
+import { IconX, IconCheck, IconTrash, IconEdit } from '@tabler/icons-react';
 import { DataTable } from 'mantine-datatable';
-import { addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getActiveLeaveTypes,getUserLeaveBalancesByUserId} from "../api/LeaveApi";
+import { addLeaveRequest, deleteLeaveRequest, getLeaveRequestsByUserId, getActiveLeaveTypes, getUserLeaveBalancesByUserId, updateApprovedLeaveRequest } from "../api/LeaveApi";
 
 const STATUS_BADGE = {
     PENDING:  { label: 'În așteptare', cls: 'bg-yellow-100 text-yellow-800' },
@@ -40,7 +40,10 @@ export default function Dashboard()
     const [activeTab, setActiveTab] = useState('PENDING');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
-    const isLoading = isSubmitting || deletingId !== null;
+    const [editPanel, setEditPanel] = useState(null);
+    const [editEndDate, setEditEndDate] = useState('');
+    const [isEditSubmitting, setIsEditSubmitting] = useState(false);
+    const isLoading = isSubmitting || deletingId !== null || isEditSubmitting;
 
     const currentYear = new Date().getFullYear();
     const ranges = (leaveRequests || [])
@@ -140,6 +143,60 @@ export default function Dashboard()
             setMessage({ text: 'Eroare la anularea cererii.', type: 'error' });
         } finally {
             setDeletingId(null);
+        }
+    };
+
+    const toInputDate = (date) => {
+        const d = new Date(date);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const openEditPanel = (range) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const startDate = new Date(range.start);
+        const isOngoing = startDate <= today && range.end >= today;
+        const minDate = isOngoing ? toInputDate(today) : toInputDate(range.start);
+        setEditPanel({ id: range.id, oldEndDate: range.end, startDate: range.start, minDate });
+        const proposed = new Date(range.end);
+        proposed.setDate(proposed.getDate() - 1);
+        const proposedStr = toInputDate(proposed);
+        setEditEndDate(proposedStr >= minDate ? proposedStr : minDate);
+    };
+
+    const cancelEdit = () => {
+        setEditPanel(null);
+        setEditEndDate('');
+    };
+
+    const submitEdit = async () => {
+        if (!editPanel) return;
+        try {
+            setIsEditSubmitting(true);
+            const updated = await updateApprovedLeaveRequest(editPanel.id, editEndDate);
+            setLeaveRequests(prev => prev.map(r =>
+                r.leaveRequestId === editPanel.id
+                    ? { ...r, endDate: updated.endDate, requestedDays: updated.requestedDays }
+                    : r
+            ));
+            await fetchUserLeaveBalances(user.userId);
+            setMessage({ text: 'Cererea a fost modificată.', type: 'success' });
+            setEditPanel(null);
+            setEditEndDate('');
+        } catch (e) {
+            console.error(e);
+            const msgMap = {
+                CANNOT_EDIT_PAST_LEAVE: 'Nu poți edita un concediu care s-a încheiat.',
+                CANNOT_EDIT_PAST_DAYS: 'Poți edita doar zilele din viitor (începând cu mâine).',
+                INVALID_DATE: 'Dată invalidă.',
+                INVALID_STATUS: 'Cererea nu este aprobată.',
+            };
+            setMessage({ text: msgMap[e?.errorCode] || 'Eroare la modificarea cererii.', type: 'error' });
+        } finally {
+            setIsEditSubmitting(false);
         }
     };
 
@@ -304,6 +361,9 @@ export default function Dashboard()
                             <div className="space-y-3">
                                 {filtered.map((range) => {
                                     const badge = STATUS_BADGE[range.status] ?? { label: range.status, cls: 'bg-gray-100 text-gray-700' };
+                                    const today = new Date(); today.setHours(0,0,0,0);
+                                    const isPast = range.end < today;
+                                    const isEditOpen = editPanel?.id === range.id;
                                     return (
                                         <div
                                             key={range.id}
@@ -334,17 +394,65 @@ export default function Dashboard()
                                                         </p>
                                                     )}
                                                 </div>
-                                                {(range.status === 'PENDING' || range.status === 'APPROVED') && (
-                                                    <button
-                                                        onClick={() => handleDeleteLeaveRequest(range.id)}
-                                                        className={`shrink-0 w-9 h-9 border border-red-300 text-red-500 rounded-md flex items-center justify-center transition
-                                                            ${deletingId === range.id ? "opacity-60 cursor-not-allowed" : "hover:bg-red-50"}`}
-                                                        title="Anulează cererea"
-                                                    >
-                                                        {deletingId === range.id ? <Loader size="xs" color="red" /> : <IconTrash size={16} />}
-                                                    </button>
-                                                )}
+                                                <div className="flex gap-2">
+                                                    {range.status === 'APPROVED' && !isPast && !isEditOpen && (
+                                                        <button
+                                                            onClick={() => openEditPanel(range)}
+                                                            className="shrink-0 w-9 h-9 border border-blue-300 text-blue-500 rounded-md flex items-center justify-center transition hover:bg-blue-50"
+                                                            title="Editează cererea (reduce zile)"
+                                                        >
+                                                            <IconEdit size={16} />
+                                                        </button>
+                                                    )}
+                                                    {(range.status === 'PENDING' || range.status === 'APPROVED') && (
+                                                        <button
+                                                            onClick={() => handleDeleteLeaveRequest(range.id)}
+                                                            className={`shrink-0 w-9 h-9 border border-red-300 text-red-500 rounded-md flex items-center justify-center transition
+                                                                ${deletingId === range.id ? "opacity-60 cursor-not-allowed" : "hover:bg-red-50"}`}
+                                                            title="Anulează cererea"
+                                                        >
+                                                            {deletingId === range.id ? <Loader size="xs" color="red" /> : <IconTrash size={16} />}
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
+
+                                            {/* Panel editare */}
+                                            {isEditOpen && (
+                                                <div className="mt-3 border-t pt-3">
+                                                    <p className="text-sm text-gray-600 mb-2">
+                                                        Selectează noua dată de sfârșit (doar în minus):
+                                                    </p>
+                                                    <input
+                                                        type="date"
+                                                        value={editEndDate}
+                                                        min={editPanel.minDate}
+                                                        max={toInputDate(new Date(range.end.getTime() - 86400000))}
+                                                        onChange={e => setEditEndDate(e.target.value)}
+                                                        className="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#a40433] focus:border-transparent"
+                                                    />
+                                                    <div className="flex gap-2 mt-2">
+                                                        <button
+                                                            onClick={submitEdit}
+                                                            disabled={isEditSubmitting || !editEndDate}
+                                                            className={`px-4 py-1.5 text-sm font-medium text-white bg-[#a40433] rounded-lg transition
+                                                                ${isEditSubmitting || !editEndDate ? 'opacity-60 cursor-not-allowed' : 'hover:bg-[#87032a]'}`}
+                                                        >
+                                                            <span className="inline-flex items-center gap-1.5">
+                                                                {isEditSubmitting && <Loader size="xs" color="white" />}
+                                                                Confirmă
+                                                            </span>
+                                                        </button>
+                                                        <button
+                                                            onClick={cancelEdit}
+                                                            disabled={isEditSubmitting}
+                                                            className="px-4 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
+                                                        >
+                                                            Anulează
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     );
                                 })}

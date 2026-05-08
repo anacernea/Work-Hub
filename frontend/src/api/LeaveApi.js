@@ -60,6 +60,10 @@ export function updateLeaveRequest(leaveRequestId, body) {
     return apiPut(`/updateLeaveRequest/${leaveRequestId}`, body);
 }
 
+export function updateApprovedLeaveRequest(leaveRequestId, endDate) {
+    return apiPut(`/updateApprovedLeaveRequest/${leaveRequestId}`, endDate);
+}
+
 export function addLeaveType(body) {
     return apiPost(`/addLeaveType`, body);
 }

@@ -7,6 +7,7 @@ import gba.leave.repository.LeaveRequestRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +67,15 @@ public class LeaveRequestProvider {
     public void deleteLeaveRequest(Integer leaveRequestId)
     {
         leaveRequestRepository.deleteById(leaveRequestId);
+    }
+
+    public LeaveRequest updateApprovedLeaveRequest(Integer leaveRequestId, LocalDate endDate, Integer requestedDays)
+    {
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId)
+                .orElseThrow(() -> new BusinessException("Data not found", "DATA_NOT_FOUND"));
+        leaveRequest.setEndDate(endDate);
+        leaveRequest.setRequestedDays(requestedDays);
+        return leaveRequestRepository.save(leaveRequest);
     }
 
     public LeaveRequest updateStatus(Integer leaveRequestId, LeaveRequestStatus status)

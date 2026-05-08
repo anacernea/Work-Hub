@@ -8,6 +8,7 @@ import gba.leave.provider.WorkLogProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -45,5 +46,15 @@ public class WorkLogService {
     public List<WorkLog> updateStatusForMonthForUser(YearMonth month, Integer userId, WorkLogStatus status)
     {
         return workLogProvider.updateStatusForMonthForUser(month, userId, status);
+    }
+
+    public Integer countWorkingDays(User user, LocalDate startDate, LocalDate endDate)
+    {
+        return workLogProvider.countWorkingDays(user, startDate, endDate);
+    }
+
+    public List<WorkLog> restoreWorkLogsForDateRange(LeaveRequest leaveRequest, LocalDate startDate, LocalDate endDate)
+    {
+        return workLogProvider.restoreWorkLogsForDateRange(leaveRequest, startDate, endDate);
     }
 }

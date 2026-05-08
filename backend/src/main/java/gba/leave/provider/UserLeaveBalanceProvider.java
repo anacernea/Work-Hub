@@ -198,6 +198,27 @@ public class UserLeaveBalanceProvider
         leaveRequestBalanceUsageRepository.deleteByLeaveRequest_LeaveRequestId(leaveRequestId);
     }
 
+    public void restorePartialUsedDays(Integer leaveRequestId, Integer days) {
+        if (days <= 0) return;
+        List<LeaveRequestBalanceUsage> usages = leaveRequestBalanceUsageRepository.findByLeaveRequest_LeaveRequestId(leaveRequestId);
+        int remaining = days;
+
+        for (int i = usages.size() - 1; i >= 0 && remaining > 0; i--) {
+            LeaveRequestBalanceUsage usage = usages.get(i);
+            int restoreFromThis = Math.min(usage.getUsedDays(), remaining);
+            UserLeaveBalance balance = usage.getUserLeaveBalance();
+            balance.setUsedDays(balance.getUsedDays() - restoreFromThis);
+            userLeaveBalanceRepository.save(balance);
+            usage.setUsedDays(usage.getUsedDays() - restoreFromThis);
+            if (usage.getUsedDays() == 0) {
+                leaveRequestBalanceUsageRepository.delete(usage);
+            } else {
+                leaveRequestBalanceUsageRepository.save(usage);
+            }
+            remaining -= restoreFromThis;
+        }
+    }
+
     public UserLeaveBalance updateUserLeaveBalance(Integer userLeaveBalanceId, Integer grantedDays, LocalDate validUntil)
     {
         UserLeaveBalance balance = userLeaveBalanceRepository.findById(userLeaveBalanceId)

@@ -241,4 +241,48 @@ public class LeaveController {
     {
         return leaveRequestService.updateStatus(leaveRequestId, status);
     }
+
+    @PutMapping("/updateApprovedLeaveRequest/{leaveRequestId}")
+    @ResponseStatus(HttpStatus.OK)
+    public LeaveRequest updateApprovedLeaveRequest(@PathVariable("leaveRequestId") Integer leaveRequestId, @RequestBody LocalDate endDate)
+    {
+        LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
+        LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
+
+        LocalDate today = LocalDate.now();
+        LocalDate oldEndDate = leaveRequest.getEndDate();
+        LocalDate startDate = leaveRequest.getStartDate();
+
+        if (leaveRequest.getStatus() != LeaveRequestStatus.APPROVED) {
+            throw new BusinessException("Cererea nu este aprobată.", "INVALID_STATUS");
+        }
+
+        if (!oldEndDate.isAfter(today.minusDays(1))) {
+            throw new BusinessException("Nu poți edita un concediu care s-a încheiat.", "CANNOT_EDIT_PAST_LEAVE");
+        }
+
+        if (!endDate.isBefore(oldEndDate)) {
+            throw new BusinessException("Noua dată de sfârșit trebuie să fie înainte de data actuală.", "INVALID_DATE");
+        }
+
+        if (endDate.isBefore(startDate)) {
+            throw new BusinessException("Noua dată de sfârșit nu poate fi înainte de data de început.", "INVALID_DATE");
+        }
+
+        boolean isOngoing = !startDate.isAfter(today) && !oldEndDate.isBefore(today);
+        if (isOngoing && endDate.isBefore(today)) {
+            throw new BusinessException("Poți edita doar zilele din viitor. Noua dată de sfârșit trebuie să fie cel puțin astăzi.", "CANNOT_EDIT_PAST_DAYS");
+        }
+
+        User user = userService.getUserById(leaveRequest.getUser().getUserId());
+        Integer newRequestedDays = workLogService.countWorkingDays(user, startDate, endDate);
+        Integer daysToRestore = leaveRequest.getRequestedDays() - newRequestedDays;
+
+        workLogService.restoreWorkLogsForDateRange(leaveRequest, endDate.plusDays(1), oldEndDate);
+
+        if (leaveType.getRequiresTracking() && daysToRestore > 0) {
+            userLeaveBalanceService.restorePartialUsedDays(leaveRequestId, daysToRestore);
+        }
+        return leaveRequestService.updateApprovedLeaveRequest(leaveRequestId, endDate, newRequestedDays);
+    }
 }

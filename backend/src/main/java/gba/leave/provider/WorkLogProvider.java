@@ -324,6 +324,50 @@ public class WorkLogProvider {
         return workLogRepository.saveAll(logs);
     }
 
+    public Integer countWorkingDays(User user, LocalDate startDate, LocalDate endDate) {
+
+        Set<LocalDate> freeDayDates = freeDayRepository.findByCompanyAndDateBetween(user.getCompany(), startDate, endDate)
+                .stream()
+                .map(FreeDay::getDate)
+                .collect(Collectors.toSet());
+        int count = 0;
+        for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+            boolean isWeekend = (d.getDayOfWeek() == DayOfWeek.SATURDAY) || (d.getDayOfWeek() == DayOfWeek.SUNDAY);
+            if (!isWeekend && !freeDayDates.contains(d)) count++;
+        }
+        return count;
+    }
+
+    @Transactional
+    public List<WorkLog> restoreWorkLogsForDateRange(LeaveRequest leaveRequest, LocalDate startDate, LocalDate endDate) {
+        Integer userId = leaveRequest.getUser().getUserId();
+        User user = userRepository.findById(userId).orElseThrow(() -> new BusinessException("Data not found", "DATA_NOT_FOUND"));
+
+        List<WorkLog> logs = workLogRepository.findByUser_UserIdAndDateBetween(userId, startDate, endDate);
+        int hours = getWorkedHours(user);
+
+        Set<LocalDate> freeDayDates = freeDayRepository.findByCompanyAndDateBetween(user.getCompany(), startDate, endDate)
+                .stream()
+                .map(FreeDay::getDate)
+                .collect(Collectors.toSet());
+
+        for (WorkLog workLog : logs) {
+            LocalDate workDate = workLog.getDate();
+            boolean isWeekend = (workDate.getDayOfWeek() == DayOfWeek.SATURDAY) || (workDate.getDayOfWeek() == DayOfWeek.SUNDAY);
+            boolean isFreeDay = freeDayDates.contains(workDate);
+
+            workLog.setLeaveType(null);
+            if (isWeekend || isFreeDay) {
+                workLog.setWorkedHours(0);
+                workLog.setLeaveHours(0);
+            } else {
+                workLog.setWorkedHours(hours);
+                workLog.setLeaveHours(0);
+            }
+        }
+        return workLogRepository.saveAll(logs);
+    }
+
     @Transactional
     public void updateWorkLogsFromTodayForCompany(Integer companyId, UserEmploymentType employmentType, Integer newHours) {
         LocalDate today = LocalDate.now();
