@@ -380,12 +380,11 @@ export default function AdminSettings() {
                                 columns={[
                                     { accessor: "leaveTypeId", title: "Id", width: 70 },
                                     { accessor: "name", title: "Nume" },
-                                    { accessor: "defaultDays", title: "Zile implicite", width: 130 },
+                                    { accessor: "defaultDays", title: "Zile implicite", width: 130,  render: (r) => r.defaultDays ? r.defaultDays : "-"},
                                     { accessor: "requiresTrackingLabel", title: "Urmărire zile", width: 130 },
                                     { accessor: "allowsCarryoverLabel", title: "Reportare zile", width: 130 },
-                                    { accessor: "carryoverExpirationMonths", title: "Luni reportare", width: 170, render: (r) => r.allowsCarryover ? (r.carryoverExpirationMonths ?? "-") : "-" },
-                                    { accessor: "allowsNegativeBalanceLabel", title: "Sold negativ", width: 120 },
-                                    { accessor: "statusLabel", title: "Status", width: 110 },
+                                    { accessor: "carryoverExpirationMonths", title: "Luni reportare", width: 130, render: (r) => r.allowsCarryover ? (r.carryoverExpirationMonths ?? "-") : "-" },
+                                    { accessor: "statusLabel", title: "Status", width: 130 },
                                     {
                                         accessor: "actions",
                                         title: "Editează",

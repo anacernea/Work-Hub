@@ -391,11 +391,11 @@ export default function TeamCalendar() {
 
             <div className="px-4 pt-6 pb-2" />
 
-            {selectedMonth === currentMonthKey && !prevMonthValidated && (
+            {/* {selectedMonth === currentMonthKey && !prevMonthValidated && (
                 <div className="px-4 mt-4 mb-4">
                     <Notification withCloseButton={false}>Validează zilele de concediu din luna trecută, pentru a putea beneficia de bonuri de masă!</Notification>
                 </div>
-            )}
+            )} */}
 
              {/* FILTRU ECHIPĂ */}
             {showTeamFilter && (
@@ -496,7 +496,7 @@ export default function TeamCalendar() {
                                               {user.firstName} {user.lastName}
                                             </span>
 
-                                            {(user.userId === loggedUserId && !isAdmin && validationWindowOpen) && (
+                                            {/* {(user.userId === loggedUserId && !isAdmin && !isManager && validationWindowOpen) && (
                                                 <button
                                                     onClick={() => handleUpdateStatusMonth(user.userId, WorkLogStatus.VALIDAT)}
                                                     disabled={validatingUserId === user.userId || selectedMonthValidated}
@@ -507,7 +507,7 @@ export default function TeamCalendar() {
                                                 </button>
                                             )}
 
-                                            {isAdmin && validationWindowOpen && (
+                                            {(isAdmin || isManager)&& validationWindowOpen && (
                                                 <button
                                                     onClick={() =>
                                                         handleUpdateStatusMonth(
@@ -537,12 +537,7 @@ export default function TeamCalendar() {
                                                             ? "Invalidează"
                                                             : "Validează"}
                                                 </button>
-                                            )}
-
-
-
-
-
+                                            )} */}
                                         </div>
                                     </Table.Td>
 
