@@ -17,6 +17,13 @@ const STATUS_BADGE = {
     CANCELLED: { label: 'Anulat', cls: 'bg-gray-100 text-gray-500' },
 };
 
+const TABS = [
+    { key: 'PENDING',   label: 'În așteptare' },
+    { key: 'APPROVED',  label: 'Aprobate' },
+    { key: 'REJECTED',  label: 'Respinse' },
+    { key: 'CANCELLED', label: 'Anulate' },
+];
+
 export default function Dashboard()
 {
     const navigate = useNavigate();
@@ -30,6 +37,7 @@ export default function Dashboard()
     const [message, setMessage] = useState(null);
     const [leaveSelectionMessage, setLeaveSelectionMessage] = useState(null);
     const [leaveTypes, setLeaveTypes] = useState([]);
+    const [activeTab, setActiveTab] = useState('PENDING');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
     const isLoading = isSubmitting || deletingId !== null;
@@ -257,11 +265,44 @@ export default function Dashboard()
 
                     <h2 className="text-xl font-semibold mb-4">Cererile mele de concediu</h2>
 
-                    {ranges && (
-                        <div className="space-y-3">
-                            {[...ranges]
-                                .sort((a, b) => b.start - a.start || b.end - a.end)
-                                .map((range) => {
+                    {/* Tabs */}
+                    <div className="border-b border-gray-200 mb-4">
+                        <div className="flex">
+                            {TABS.map(tab => {
+                                const count = ranges.filter(r => r.status === tab.key).length;
+                                return (
+                                    <button
+                                        key={tab.key}
+                                        onClick={() => setActiveTab(tab.key)}
+                                        className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition border-b-2 -mb-px
+                                            ${activeTab === tab.key
+                                                ? 'border-[#a40433] text-[#a40433]'
+                                                : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        {tab.label}
+                                        {tab.key === 'PENDING' && count > 0 && (
+                                            <span className="bg-yellow-100 text-yellow-800 text-xs font-semibold px-1.5 py-0.5 rounded-full">
+                                                {count}
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {(() => {
+                        const filtered = [...ranges]
+                            .filter(r => r.status === activeTab)
+                            .sort((a, b) => b.start - a.start || b.end - a.end);
+
+                        if (filtered.length === 0) {
+                            return <p className="text-gray-500 text-sm">Nu există cereri în această categorie.</p>;
+                        }
+
+                        return (
+                            <div className="space-y-3">
+                                {filtered.map((range) => {
                                     const badge = STATUS_BADGE[range.status] ?? { label: range.status, cls: 'bg-gray-100 text-gray-700' };
                                     return (
                                         <div
@@ -307,8 +348,9 @@ export default function Dashboard()
                                         </div>
                                     );
                                 })}
-                        </div>
-                    )}
+                            </div>
+                        );
+                    })()}
                 </div>
 
                 {/* COLOANA DREAPTA – SELECT + BUTON + CALENDAR + LEGENDĂ */}
