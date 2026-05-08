@@ -28,6 +28,12 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
 
     List<User> findByCompany(Company company);
 
+    List<User> findByCompanyAndStatus(Company company, UserStatus status);
+
     List<User> findByTeam(gba.leave.entity.Team team);
+
+    List<User> findByTeamAndStatus(gba.leave.entity.Team team, UserStatus status);
+
+    List<User> findByApprover(User approver);
 }
 

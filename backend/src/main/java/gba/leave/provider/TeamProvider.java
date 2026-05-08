@@ -8,6 +8,7 @@ import gba.leave.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +46,7 @@ public class TeamProvider
         return teamRepository.save(team);
     }
 
+    @Transactional
     public Team updateTeam(Integer teamId, Team team)
     {
         Optional<Team> teamOptional = teamRepository.findById(teamId);
@@ -52,8 +54,20 @@ public class TeamProvider
         {
             Team oldTeam = teamOptional.get();
             oldTeam.setName(team.getName());
-            oldTeam.setManager(team.getManager());
-            return teamRepository.save(oldTeam);
+
+            User newManager = team.getManager();
+            oldTeam.setManager(newManager);
+            Team savedTeam = teamRepository.save(oldTeam);
+
+            if (newManager != null && newManager.getUserId() != null) {
+                User manager = userRepository.findById(newManager.getUserId())
+                        .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+                List<User> members = userRepository.findByTeam(savedTeam);
+                members.forEach(m -> m.setApprover(manager));
+                userRepository.saveAll(members);
+            }
+
+            return savedTeam;
         }
         else
         {
@@ -61,8 +75,14 @@ public class TeamProvider
         }
     }
 
+    @Transactional
     public void deleteTeam(Integer teamId)
     {
+        Team team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new BusinessException("Echipa nu a fost gasita", "TEAM_NOT_FOUND"));
+        List<User> users = userRepository.findByTeam(team);
+        users.forEach(u -> u.setTeam(null));
+        userRepository.saveAll(users);
         teamRepository.deleteById(teamId);
     }
 }

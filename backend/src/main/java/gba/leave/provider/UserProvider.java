@@ -47,6 +47,14 @@ public class UserProvider
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return userRepository.findByCompany(admin.getCompany());
     }
+
+    public List<User> getActiveUsers()
+    {
+        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        return userRepository.findByCompanyAndStatus(admin.getCompany(), UserStatus.ACTIV);
+    }
     public List<User> getUsersByStatus(UserStatus status)
     {
         return userRepository.findByStatus(status);
@@ -56,6 +64,10 @@ public class UserProvider
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(
                         "Nu exista un user cu email-ul " + email, "USER_NOT_FOUND"));
+        if(!user.isActive())
+        {
+            throw new BusinessException("Acest cont este inactiv.", "ERROR");
+        }
         if(password.equals(user.getPassword())) //pt parola temporara
         {
             user.setPassword(null);
@@ -64,10 +76,6 @@ public class UserProvider
         }
         if (!passwordEncryptionService.checkPassword(password, user.getPassword())) {
             throw new BusinessException("Parola incorecta pentru email-ul " + email, "PASS_ERR");
-        }
-        if(!user.isActive())
-        {
-            throw new BusinessException("Acest cont este inactiv.", "ERROR");
         }
         user.setPassword(null);
         return user;
@@ -79,7 +87,7 @@ public class UserProvider
         User manager = userRepository.findByEmail(managerEmail)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         Optional<Team> team = teamRepository.findByManager(manager);
-        return team.map(userRepository::findByTeam).orElse(Collections.emptyList());
+        return team.map(t -> userRepository.findByTeamAndStatus(t, UserStatus.ACTIV)).orElse(Collections.emptyList());
     }
 
     public void updatePassword(String email, String temporaryPassword, String newPassword)
@@ -119,12 +127,70 @@ public class UserProvider
     }
 
 
+    @Transactional
     public User updateUser(Integer userId, User user)
     {
         Optional<User> userOptional = userRepository.findById(userId);
         if(userOptional.isPresent())
         {
             User oldUser = userOptional.get();
+
+            boolean isCurrentlyAdmin = oldUser.getProfile() == UserProfile.ADMIN
+                    || oldUser.getProfile() == UserProfile.ADMIN_MANAGER;
+            boolean isCurrentlyActive = oldUser.getStatus() == UserStatus.ACTIV;
+            boolean losesAdminRole = user.getProfile() != UserProfile.ADMIN
+                    && user.getProfile() != UserProfile.ADMIN_MANAGER;
+            boolean becomesInactiveNow = user.getStatus() == UserStatus.INACTIV
+                    && oldUser.getStatus() != UserStatus.INACTIV;
+
+            if (isCurrentlyAdmin && isCurrentlyActive && (losesAdminRole || becomesInactiveNow)) {
+                long activeAdminsCount = userRepository.findByCompanyAndStatus(oldUser.getCompany(), UserStatus.ACTIV)
+                        .stream()
+                        .filter(u -> u.getProfile() == UserProfile.ADMIN || u.getProfile() == UserProfile.ADMIN_MANAGER)
+                        .filter(u -> !u.getUserId().equals(oldUser.getUserId()))
+                        .count();
+                if (activeAdminsCount == 0) {
+                    throw new BusinessException(
+                            "Trebuie să existe cel puțin un administrator activ în companie.",
+                            "LAST_ADMIN_ERROR"
+                    );
+                }
+            }
+
+            boolean wasManager = oldUser.getProfile() == UserProfile.MANAGER
+                    || oldUser.getProfile() == UserProfile.ADMIN_MANAGER;
+            boolean becomesUser = user.getProfile() == UserProfile.USER;
+            if (wasManager && becomesUser) {
+                teamRepository.findByManager(oldUser).ifPresent(t -> {
+                    t.setManager(null);
+                    teamRepository.save(t);
+                    List<User> members = userRepository.findByTeam(t);
+                    members.stream()
+                            .filter(m -> oldUser.equals(m.getApprover()))
+                            .forEach(m -> m.setApprover(null));
+                    userRepository.saveAll(members);
+                });
+            }
+
+            boolean becomesInactive = user.getStatus() == UserStatus.INACTIV
+                    && oldUser.getStatus() != UserStatus.INACTIV;
+            if (becomesInactive) {
+                teamRepository.findByManager(oldUser).ifPresent(t -> {
+                    t.setManager(null);
+                    teamRepository.save(t);
+                    List<User> members = userRepository.findByTeam(t);
+                    members.stream()
+                            .filter(m -> oldUser.equals(m.getApprover()))
+                            .forEach(m -> m.setApprover(null));
+                    userRepository.saveAll(members);
+                });
+                List<User> approvedByThis = userRepository.findByApprover(oldUser);
+                approvedByThis.forEach(m -> m.setApprover(null));
+                userRepository.saveAll(approvedByThis);
+                user.setTeam(null);
+                user.setApprover(null);
+            }
+
             oldUser.setFirstName(user.getFirstName());
             oldUser.setLastName(user.getLastName());
             oldUser.setEmail(user.getEmail());

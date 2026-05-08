@@ -141,6 +141,25 @@ export default function Dashboard()
             return;
         }
 
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (new Date(selectedRange[0]) < today) {
+            setMessage({ text: "Nu poți face cereri de concediu pentru date din trecut.", type: "error" });
+            return;
+        }
+
+        const hasOverlap = leaveRequests
+            .filter(r => r.status === 'PENDING' || r.status === 'APPROVED')
+            .some(r => {
+                const rStart = new Date(r.startDate);
+                const rEnd   = new Date(r.endDate);
+                return new Date(selectedRange[0]) <= rEnd && new Date(selectedRange[1]) >= rStart;
+            });
+        if (hasOverlap) {
+            setMessage({ text: "Ai deja un concediu în această perioadă.", type: "error" });
+            return;
+        }
+
         const body = {
             user: {userId: user.userId},
             leaveType: {leaveTypeId: leaveTypeId},
@@ -160,7 +179,13 @@ export default function Dashboard()
             setLeaveTypeName(null);
         } catch(error) {
             console.error('Eroare: ', error);
-            setMessage({text: "A apărut o eroare la trimiterea cererii.", type: "error"});
+            const msgMap = {
+                INSUFFICIENT_BALANCE: "Nu ai destule zile de concediu disponibile.",
+                OVERLAP_EXISTS:        "Ai deja un concediu în această perioadă.",
+                BALANCE_NOT_FOUND:     "Nu a fost găsit un sold de concediu pentru tipul selectat.",
+            };
+            const text = msgMap[error.errorCode] || error.message || "A apărut o eroare la trimiterea cererii.";
+            setMessage({ text, type: "error" });
         } finally {
             setIsSubmitting(false);
         }

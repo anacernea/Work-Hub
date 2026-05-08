@@ -12,8 +12,8 @@ import AdminUserDays from "./components/AdminUserDays";
 
 const TABS = [
     { key: "employees", label: "Angajați" },
-    { key: "userDays", label: "Zile concediu" },
     { key: "teams", label: "Echipe" },
+    { key: "userDays", label: "Zile concediu" },
     { key: "leaveTypes", label: "Tipuri de concediu" },
     { key: "freeDays", label: "Zile libere" },
     { key: "reports", label: "Rapoarte" },
@@ -286,7 +286,7 @@ export default function AdminSettings() {
                                         <Select
                                             data={[
                                                 { value: "true", label: "Toți angajații companiei" },
-                                                { value: "false", label: "Doar managerii" },
+                                                { value: "false", label: "Doar membrii echipei" },
                                             ]}
                                             value={settings.calendarVisibleForEveryone ? "true" : "false"}
                                             onChange={(v) => handleCalendarVisibility(v === "true")}

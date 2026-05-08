@@ -4,8 +4,8 @@ import "mantine-datatable/styles.layer.css";
 import { useNavigate } from "react-router-dom";
 import { getUsers, addUser, updateUser, getUserStatusOptions } from "../../../api/UserApi";
 import { getTeams } from "../../../api/CompanyApi";
-import { IconPencil, IconSearch, IconX } from "@tabler/icons-react";
-import { LoadingOverlay, Select, TextInput } from "@mantine/core";
+import { IconPencil, IconSearch, IconX, IconCheck } from "@tabler/icons-react";
+import { LoadingOverlay, Select, TextInput, Notification } from "@mantine/core";
 
 const PROFILE_OPTIONS = [
     { value: "USER", label: "User" },
@@ -44,7 +44,13 @@ export default function AdminUsers({ embedded = false }) {
     const [form, setForm] = useState(EMPTY_FORM);
 
     const [loadingSave, setLoadingSave] = useState(false);
-    const [errorSave, setErrorSave] = useState("");
+    const [message, setMessage] = useState(null);
+
+    useEffect(() => {
+        if (!message) return;
+        const timer = setTimeout(() => setMessage(null), 7000);
+        return () => clearTimeout(timer);
+    }, [message]);
 
     const [selectedStatus, setSelectedStatus] = useState("ALL");
     const [search, setSearch] = useState("");
@@ -91,16 +97,23 @@ export default function AdminUsers({ embedded = false }) {
 
     const teamOptions = useMemo(() => [
         { value: "", label: "Fără echipă" },
-        ...(teams ?? []).map((t) => ({ value: String(t.teamId), label: t.name })),
-    ], [teams]);
+        ...(teams ?? [])
+            .filter((t) => !editingUser || t.manager?.userId !== editingUser.userId)
+            .map((t) => ({ value: String(t.teamId), label: t.name })),
+    ], [teams, editingUser]);
 
-    const approverOptions = useMemo(() => [
-        { value: "", label: "Fără approver" },
-        ...(users ?? []).map((u) => ({
-            value: String(u.userId),
-            label: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(),
-        })),
-    ], [users]);
+    const approverOptions = useMemo(() => {
+        const base = [{ value: "", label: "Fără approver" }];
+        if (!form.teamId) return base;
+        const selectedTeam = (teams ?? []).find((t) => String(t.teamId) === form.teamId);
+        if (selectedTeam?.manager && selectedTeam.manager.status === "ACTIV") {
+            base.push({
+                value: String(selectedTeam.manager.userId),
+                label: `${selectedTeam.manager.firstName ?? ""} ${selectedTeam.manager.lastName ?? ""}`.trim(),
+            });
+        }
+        return base;
+    }, [teams, form.teamId]);
 
     const records = useMemo(() =>
         (users ?? []).map((u) => ({
@@ -137,13 +150,11 @@ export default function AdminUsers({ embedded = false }) {
     const openAddModal = () => {
         setEditingUser(null);
         setForm(EMPTY_FORM);
-        setErrorSave("");
         setIsModalOpen(true);
     };
 
     const openEditModal = (u) => {
         setEditingUser(u);
-        setErrorSave("");
         setForm({
             firstName: u.firstName ?? "",
             lastName: u.lastName ?? "",
@@ -164,14 +175,12 @@ export default function AdminUsers({ embedded = false }) {
         setIsModalOpen(false);
         setEditingUser(null);
         setForm(EMPTY_FORM);
-        setErrorSave("");
     };
 
     const setField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
     const handleSave = async (e) => {
         e.preventDefault();
-        setErrorSave("");
         setLoadingSave(true);
         try {
             const body = {
@@ -196,7 +205,9 @@ export default function AdminUsers({ embedded = false }) {
             closeModal();
         } catch (err) {
             console.error(err);
-            setErrorSave("Nu s-a putut salva modificarea.");
+            const errorText = err.message || "Nu s-a putut salva modificarea.";
+            closeModal();
+            setMessage({ text: errorText, type: "error" });
         } finally {
             setLoadingSave(false);
         }
@@ -210,6 +221,19 @@ export default function AdminUsers({ embedded = false }) {
                 overlayProps={{ fixed: true, blur: 1 }}
                 loaderProps={{ type: "oval", size: "lg" }}
             />
+
+            {message && (
+                <div className="px-8 pt-4">
+                    <Notification
+                        icon={message.type === "success" ? <IconCheck size={20} /> : <IconX size={20} />}
+                        color={message.type === "success" ? "teal" : "red"}
+                        withCloseButton
+                        onClose={() => setMessage(null)}
+                    >
+                        {message.text}
+                    </Notification>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 gap-3 p-6 lg:flex lg:justify-between lg:items-start lg:p-6">
                 <div>
@@ -264,11 +288,11 @@ export default function AdminUsers({ embedded = false }) {
                         { accessor: "profileLabel", title: "Rol", width: 120 },
                         { accessor: "jobTitle", title: "Funcție", width: 140, render: (r) => r.__raw.jobTitle ?? "—" },
                         { accessor: "employmentTypeLabel", title: "Contract", width: 120 },
-                        { accessor: "statusLabel", title: "Status", width: 60 },
                         { accessor: "teamLabel", title: "Echipă", width: 140 },
                         { accessor: "approverLabel", title: "Approver", width: 160 },
                         { accessor: "birthday", title: "Data nașterii", width: 100 },
                         { accessor: "employmentDate", title: "Data angajării", width: 100},
+                        { accessor: "statusLabel", title: "Status", width: 60 },
                         {
                             accessor: "actions",
                             title: "Editează",
@@ -319,12 +343,6 @@ export default function AdminUsers({ embedded = false }) {
                         </div>
 
                         <div className="px-6 pb-6 pt-4">
-                            {errorSave && (
-                                <div className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                                    {errorSave}
-                                </div>
-                            )}
-
                             <form onSubmit={handleSave} className="flex flex-col gap-4">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
@@ -454,7 +472,10 @@ export default function AdminUsers({ embedded = false }) {
                                     <Select
                                         data={teamOptions}
                                         value={form.teamId ?? ""}
-                                        onChange={(v) => setField("teamId", v || null)}
+                                        onChange={(v) => {
+                                            setField("teamId", v || null);
+                                            setField("approverId", null);
+                                        }}
                                         searchable
                                         placeholder="Selectează echipa"
                                         allowDeselect={false}
@@ -470,7 +491,8 @@ export default function AdminUsers({ embedded = false }) {
                                         value={form.approverId ?? ""}
                                         onChange={(v) => setField("approverId", v || null)}
                                         searchable
-                                        placeholder="Selectează approver"
+                                        placeholder={form.teamId ? "Selectează approver" : "Selectează mai întâi echipa"}
+                                        disabled={!form.teamId}
                                         allowDeselect={false}
                                     />
                                 </div>

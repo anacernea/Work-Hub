@@ -1,4 +1,4 @@
-import {Table, Notification} from "@mantine/core";
+import {Table, Notification, Select} from "@mantine/core";
 import {useEffect, useMemo, useState} from "react";
 import {getLeaveTypeColor} from "../utils/colorsUtils";
 import {getFreeDays, getLeaveTypes} from "../api/LeaveApi";
@@ -75,10 +75,28 @@ export default function TeamCalendar() {
     const usersWithLogs = useMemo(() => {
         const map = new Map();
         workLogs.forEach((wl) => {
-            map.set(wl.user.userId, wl.user);
+            if (wl.user.status === "ACTIV") map.set(wl.user.userId, wl.user);
         });
         return Array.from(map.values());
     }, [workLogs]);
+
+    const [selectedTeamId, setSelectedTeamId] = useState("ALL");
+
+    const teamFilterOptions = useMemo(() => {
+        const teamMap = new Map();
+        usersWithLogs.forEach((u) => {
+            if (u.team?.teamId) teamMap.set(u.team.teamId, u.team.name);
+        });
+        return [
+            { value: "ALL", label: "Toate echipele" },
+            ...Array.from(teamMap.entries()).map(([id, name]) => ({ value: String(id), label: name })),
+        ];
+    }, [usersWithLogs]);
+
+    const displayedUsers = useMemo(() => {
+        if (selectedTeamId === "ALL") return usersWithLogs;
+        return usersWithLogs.filter((u) => String(u.team?.teamId) === selectedTeamId);
+    }, [usersWithLogs, selectedTeamId]);
 
     const leaveTypeTemplateMap = useMemo(() => {
         const map = {};
@@ -160,7 +178,7 @@ export default function TeamCalendar() {
         const dateKey = `${selectedMonth}-${String(day).padStart(2, "0")}`;
         let count = 0;
 
-        usersWithLogs.forEach((user) => {
+        displayedUsers.forEach((user) => {
             const key = `${user.userId}-${dateKey}`;
             const [workedHours, leaveHours, leaveTypeId] = workLogMap[key] ?? [0, 0, null];
 
@@ -209,7 +227,7 @@ export default function TeamCalendar() {
 
     const getTotalWorkedHoursForDay = (day) => {
         const dateKey = `${selectedMonth}-${String(day).padStart(2, "0")}`;
-        return usersWithLogs.reduce((sum, user) => {
+        return displayedUsers.reduce((sum, user) => {
             const key = `${user.userId}-${dateKey}`;
             const workedHours = workLogMap[key]?.[0] ?? 0;
             return sum + workedHours;
@@ -217,7 +235,7 @@ export default function TeamCalendar() {
     };
 
     const getGrandTotalWorkedHours = () => {
-        return usersWithLogs.reduce((sum, user) => sum + getTotalWorkedHoursForUser(user.userId), 0);
+        return displayedUsers.reduce((sum, user) => sum + getTotalWorkedHoursForUser(user.userId), 0);
     };
 
     const handleDownloadReport = (workedHoursReport) => {
@@ -232,7 +250,7 @@ export default function TeamCalendar() {
             ]
         ;
 
-        const dataRows = usersWithLogs.map((user) => {
+        const dataRows = displayedUsers.map((user) => {
             const row = [`${user.firstName} ${user.lastName}`];
 
             days.forEach((day) => {
@@ -300,13 +318,25 @@ export default function TeamCalendar() {
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
 
-            <div className="px-10 pt-6 pb-2" />
+            <div className="px-4 pt-6 pb-2" />
 
             {selectedMonth === currentMonthKey && !prevMonthValidated && (
-                <div className="px-10 mt-4 mb-4">
+                <div className="px-4 mt-4 mb-4">
                     <Notification withCloseButton={false}>Validează zilele de concediu din luna trecută, pentru a putea beneficia de bonuri de masă!</Notification>
                 </div>
             )}
+
+             {/* FILTRU ECHIPĂ */}
+            <div className="px-4 mb-4">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Echipă</p>
+                <Select
+                    className="w-56"
+                    data={teamFilterOptions}
+                    value={selectedTeamId}
+                    onChange={(v) => setSelectedTeamId(v ?? "ALL")}
+                    allowDeselect={false}
+                />
+            </div>
 
 
             <div className="flex items-center justify-center gap-6 mb-4">
@@ -326,7 +356,6 @@ export default function TeamCalendar() {
                 </button>
 
             </div>
-
 
             {/* TABEL */}
             <div className="px-4 pb-10">
@@ -377,7 +406,7 @@ export default function TeamCalendar() {
                         </Table.Thead>
 
                         <Table.Tbody>
-                            {usersWithLogs.map((user) => (
+                            {displayedUsers.map((user) => (
                                 <Table.Tr key={user.userId}>
                                     <Table.Td
                                         style={{

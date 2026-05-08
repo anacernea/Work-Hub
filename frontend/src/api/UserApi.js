@@ -5,6 +5,11 @@ export function getUsers()
     return apiGet("/getUsers");
 }
 
+export function getActiveUsers()
+{
+    return apiGet("/getActiveUsers");
+}
+
 export function getUserDays()
 {
     return apiGet("/getUserDays");

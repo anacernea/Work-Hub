@@ -24,8 +24,12 @@ async function request(method, path, body = null)
     }
 
     if (!response.ok) {
-        const message = await response.text();
-        throw new Error(`API ERROR ${response.status}: ${message}`);
+        let errPayload = {};
+        try { errPayload = await response.json(); }
+        catch { errPayload.message = await response.text(); }
+        const err = new Error(errPayload.message || "Eroare necunoscută");
+        err.errorCode = errPayload.errorCode;
+        throw err;
     }
 
     return response.json()

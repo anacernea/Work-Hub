@@ -55,6 +55,15 @@ public class UserController
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/getActiveUsers")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(description = "getActiveUsers")
+    public List<User> getActiveUsers()
+    {
+        return userService.getActiveUsers();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/getUsersByStatus/{status}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(description = "getUsersByStatus")

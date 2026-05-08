@@ -34,6 +34,10 @@ public class LeaveRequestProvider {
 
     public LeaveRequest addLeaveRequest(LeaveRequest leaveRequest)
     {
+        boolean overlaps = leaveRequestRepository.existsOverlappingRequest(leaveRequest.getUser().getUserId(), leaveRequest.getStartDate(), leaveRequest.getEndDate());
+        if (overlaps) {
+            throw new BusinessException("Ai deja un concediu în această perioadă.", "OVERLAP_EXISTS");
+        }
         return leaveRequestRepository.save(leaveRequest);
     }
 

@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { LoadingOverlay, Select } from "@mantine/core";
 import { getTeams, addTeam, updateTeam, deleteTeam } from "../../../api/CompanyApi";
-import { getUsers } from "../../../api/UserApi";
+import { getActiveUsers } from "../../../api/UserApi";
 
 export default function AdminTeams({ embedded = false }) {
     const navigate = useNavigate();
@@ -48,21 +48,33 @@ export default function AdminTeams({ embedded = false }) {
 
     const loadUsers = async () => {
         try {
-            const data = await getUsers();
+            const data = await getActiveUsers();
             setUsers(data);
         } catch (e) {
             console.error(e);
         }
     };
 
-    const userOptions = useMemo(() =>
-        [{ value: "", label: "Fără manager" },
-         ...(users ?? []).map((u) => ({
-            value: String(u.userId),
-            label: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(),
-        }))],
-        [users]
-    );
+    const managerOptions = useMemo(() => {
+        const alreadyManagingIds = new Set(
+            (teams ?? [])
+                .filter((t) => !editingTeam || t.teamId !== editingTeam.teamId)
+                .map((t) => t.manager?.userId)
+                .filter(Boolean)
+        );
+        return [
+            { value: "", label: "Fără manager" },
+            ...(users ?? [])
+                .filter((u) =>
+                    (u.profile === "MANAGER" || u.profile === "ADMIN_MANAGER") &&
+                    !alreadyManagingIds.has(u.userId)
+                )
+                .map((u) => ({
+                    value: String(u.userId),
+                    label: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(),
+                })),
+        ];
+    }, [users, teams, editingTeam]);
 
     const openAdd = () => {
         setEditingTeam(null);
@@ -241,7 +253,7 @@ export default function AdminTeams({ embedded = false }) {
                                         Manager
                                     </label>
                                     <Select
-                                        data={userOptions}
+                                        data={managerOptions}
                                         value={form.managerId ?? ""}
                                         onChange={(v) => setForm((f) => ({ ...f, managerId: v || null }))}
                                         searchable

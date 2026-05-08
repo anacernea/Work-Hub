@@ -26,6 +26,11 @@ public class UserService
         return userProvider.getUsers();
     }
 
+    public List<User> getActiveUsers()
+    {
+        return userProvider.getActiveUsers();
+    }
+
     public List<User> getUsersByStatus(UserStatus status)
     {
         return userProvider.getUsersByStatus(status);

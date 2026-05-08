@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IconUsers, IconUser } from "@tabler/icons-react";
 import { getTeams } from "../../api/CompanyApi";
-import { getUsers } from "../../api/UserApi";
+import { getActiveUsers } from "../../api/UserApi";
 import { getLeaveTypes } from "../../api/LeaveApi";
 import { getLeaveTypeColor } from "../../utils/colorsUtils";
 
@@ -22,7 +22,7 @@ export default function AdminDashboard() {
         if (parsedUser.profile !== "ADMIN" && parsedUser.profile !== "ADMIN_MANAGER") {
             navigate("/login", { replace: true }); return;
         }
-        Promise.all([getTeams(), getUsers(), getLeaveTypes()])
+        Promise.all([getTeams(), getActiveUsers(), getLeaveTypes()])
             .then(([t, u, lt]) => { setTeams(t); setUsers(u); setLeaveTypes(lt); })
             .catch(console.error)
             .finally(() => setLoading(false));
