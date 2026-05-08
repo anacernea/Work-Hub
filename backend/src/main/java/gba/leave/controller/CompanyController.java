@@ -49,7 +49,6 @@ public class CompanyController {
 
     //company settings
 
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/getCompanySettingsByCompanyId/{companyId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(description = "getCompanySettingsByCompanyId")

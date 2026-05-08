@@ -305,7 +305,7 @@ export default function AdminSettings() {
                                         <Select
                                             data={[
                                                 { value: "true", label: "Manager direct" },
-                                                { value: "false", label: "HR / Admin" },
+                                                { value: "false", label: "Fără approver" },
                                             ]}
                                             value={settings.managerLeaveApprovalFlow ? "true" : "false"}
                                             onChange={(v) => handleApprovalFlow(v === "true")}

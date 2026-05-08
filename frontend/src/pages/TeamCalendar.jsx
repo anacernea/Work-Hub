@@ -2,8 +2,9 @@ import {Table, Notification, Select} from "@mantine/core";
 import {useEffect, useMemo, useState} from "react";
 import {getLeaveTypeColor} from "../utils/colorsUtils";
 import {getFreeDays, getLeaveTypes} from "../api/LeaveApi";
-import {getStatusByMonthAndUser, getUsers, getWorkLogsByMonth, updateStatusForMonthForUser} from "../api/UserApi";
+import {getStatusByMonthAndUser, getUsers, getWorkLogsByMonth, updateStatusForMonthForUser, getUsersByTeam} from "../api/UserApi";
 import {getCurrentMonth, getPreviousMonth} from "../utils/dateUtils";
+import {getCompanySettingsByCompanyId} from "../api/CompanyApi";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
@@ -21,8 +22,12 @@ export default function TeamCalendar() {
         NEVALIDAT: "NEVALIDAT",
     };
     const [loggedUser, setLoggedUser] = useState(null);
+    const [calendarVisibleForEveryone, setCalendarVisibleForEveryone] = useState(null);
+    const [managedTeamId, setManagedTeamId] = useState(null);
+    const [managedTeamName, setManagedTeamName] = useState(null);
     const loggedUserId = loggedUser?.userId;
     const isAdmin = loggedUser?.profile?.includes("ADMIN") ?? false;
+    const isManager = loggedUser?.profile === "MANAGER";
 
     const currentMonthKey = getCurrentMonth();
     const prevMonthKey = getPreviousMonth(currentMonthKey);
@@ -36,6 +41,24 @@ export default function TeamCalendar() {
         getLeaveTypes().then(data => setLeaveTypes(data));
         getFreeDays().then(data => setFreeDays(data));
 
+        const companyId = user?.company?.companyId;
+        if (companyId) {
+            getCompanySettingsByCompanyId(companyId)
+                .then(s => {
+                    setCalendarVisibleForEveryone(s.calendarVisibleForEveryone);
+                    if (!s.calendarVisibleForEveryone && user?.profile === "MANAGER") {
+                        getUsersByTeam().then(members => {
+                            if (members.length > 0) {
+                                const tId = String(members[0].team?.teamId);
+                                setManagedTeamId(tId);
+                                setManagedTeamName(members[0].team?.name ?? "Echipa gestionată");
+                                setSelectedTeamId(tId);
+                            }
+                        }).catch(() => {});
+                    }
+                })
+                .catch(() => setCalendarVisibleForEveryone(true));
+        }
     }, []);
 
     useEffect(() => {
@@ -93,10 +116,58 @@ export default function TeamCalendar() {
         ];
     }, [usersWithLogs]);
 
+    const managerFilterOptions = useMemo(() => {
+        if (!isManager || calendarVisibleForEveryone !== false || !managedTeamId) return null;
+        const ownTeamId = String(loggedUser?.team?.teamId ?? "");
+        const ownTeamName = loggedUser?.team?.name;
+        const options = [{ value: managedTeamId, label: managedTeamName }];
+        if (ownTeamId && ownTeamId !== managedTeamId)
+            options.push({ value: ownTeamId, label: ownTeamName ?? "Echipa mea" });
+        if (options.length > 1)
+            return [{ value: "ALL", label: "Toate" }, ...options];
+        return options;
+    }, [isManager, calendarVisibleForEveryone, managedTeamId, managedTeamName, loggedUser]);
+
+    const showTeamFilter = isAdmin
+        || calendarVisibleForEveryone === true
+        || (isManager && managerFilterOptions && managerFilterOptions.length > 1);
+
     const displayedUsers = useMemo(() => {
+        if (calendarVisibleForEveryone === null) return [];
+
+        if (!calendarVisibleForEveryone && !isAdmin) {
+            if (isManager) {
+                const ownTeamId = String(loggedUser?.team?.teamId ?? "");
+                const ownTeamManagerId = loggedUser?.team?.manager?.userId;
+
+                if (selectedTeamId === "ALL") {
+                    return usersWithLogs.filter(u => {
+                        const uTeamId = String(u.team?.teamId ?? "");
+                        return uTeamId === managedTeamId
+                            || (ownTeamId && uTeamId === ownTeamId)
+                            || (ownTeamManagerId && u.userId === ownTeamManagerId);
+                    });
+                }
+                return usersWithLogs.filter(u => {
+                    const uTeamId = String(u.team?.teamId ?? "");
+                    const matchesTeam = uTeamId === selectedTeamId;
+                    const isOwnTeamManager = selectedTeamId === ownTeamId
+                        && ownTeamManagerId && u.userId === ownTeamManagerId;
+                    return matchesTeam || isOwnTeamManager;
+                });
+            }
+
+            const userTeamId = String(loggedUser?.team?.teamId ?? "");
+            const teamManagerId = loggedUser?.team?.manager?.userId;
+            return usersWithLogs.filter(u =>
+                String(u.team?.teamId) === userTeamId ||
+                (teamManagerId && u.userId === teamManagerId)
+            );
+        }
+
         if (selectedTeamId === "ALL") return usersWithLogs;
         return usersWithLogs.filter((u) => String(u.team?.teamId) === selectedTeamId);
-    }, [usersWithLogs, selectedTeamId]);
+    }, [usersWithLogs, selectedTeamId, calendarVisibleForEveryone, isAdmin, isManager, loggedUser, managedTeamId]);
 
     const leaveTypeTemplateMap = useMemo(() => {
         const map = {};
@@ -327,16 +398,18 @@ export default function TeamCalendar() {
             )}
 
              {/* FILTRU ECHIPĂ */}
-            <div className="px-4 mb-4">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Echipă</p>
-                <Select
-                    className="w-56"
-                    data={teamFilterOptions}
-                    value={selectedTeamId}
-                    onChange={(v) => setSelectedTeamId(v ?? "ALL")}
-                    allowDeselect={false}
-                />
-            </div>
+            {showTeamFilter && (
+                <div className="px-4 mb-4">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Echipă</p>
+                    <Select
+                        className="w-56"
+                        data={isManager && !calendarVisibleForEveryone ? managerFilterOptions : teamFilterOptions}
+                        value={selectedTeamId}
+                        onChange={(v) => setSelectedTeamId(v ?? "ALL")}
+                        allowDeselect={false}
+                    />
+                </div>
+            )}
 
 
             <div className="flex items-center justify-center gap-6 mb-4">
