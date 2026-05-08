@@ -1,10 +1,10 @@
 import { useEffect, useState, useMemo } from 'react';
 import { DataTable } from 'mantine-datatable';
 import 'mantine-datatable/styles.layer.css';
-import { Select, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Select, TextInput, NumberInput, Notification } from '@mantine/core';
+import { IconSearch, IconCheck, IconX } from '@tabler/icons-react';
 import { getUsersByTeam } from '../../../api/UserApi';
-import { getUserLeaveBalances } from '../../../api/LeaveApi';
+import { getUserLeaveBalances, updateUserLeaveBalance } from '../../../api/LeaveApi';
 
 export default function TeamUserDays() {
     const [records, setRecords] = useState([]);
@@ -15,10 +15,37 @@ export default function TeamUserDays() {
     const [selectedYear, setSelectedYear] = useState("ALL");
     const [selectedLeaveType, setSelectedLeaveType] = useState("ALL");
     const [search, setSearch] = useState("");
+    const [message, setMessage] = useState(null);
 
     useEffect(() => {
         fetchData();
     }, []);
+
+    useEffect(() => {
+        if (message) {
+            const timer = setTimeout(() => setMessage(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [message]);
+
+    const handleGrantedDaysChange = async (balanceId, value) => {
+        const prevRecords = records;
+        setRecords(prev =>
+            prev.map(r => {
+                if (r.userLeaveBalanceId !== balanceId) return r;
+                const newGranted = Number(value ?? 0);
+                return { ...r, grantedDays: newGranted, remainingDays: newGranted - (r.usedDays ?? 0) };
+            })
+        );
+        try {
+            await updateUserLeaveBalance(balanceId, Number(value ?? 0), null);
+            setMessage({ text: 'Zilele acordate au fost actualizate cu succes!', type: 'success' });
+        } catch (err) {
+            console.error(err);
+            setRecords(prevRecords);
+            setMessage({ text: 'Eroare la actualizarea zilelor acordate!', type: 'error' });
+        }
+    };
 
     const fetchData = async () => {
         setLoading(true);
@@ -134,6 +161,18 @@ export default function TeamUserDays() {
                         rightSection={search ? <button onClick={() => setSearch("")}>×</button> : null}
                     />
                 </div>
+                {message && (
+                    <div className="mt-2">
+                        <Notification
+                            icon={message.type === 'success' ? <IconCheck size={20} /> : <IconX size={20} />}
+                            color={message.type === 'success' ? 'teal' : 'red'}
+                            withCloseButton
+                            onClose={() => setMessage(null)}
+                        >
+                            {message.text}
+                        </Notification>
+                    </div>
+                )}
             </div>
 
             <DataTable
@@ -151,7 +190,22 @@ export default function TeamUserDays() {
                     { accessor: "leaveTypeName", title: "Tip concediu"                                                                    },
                     { accessor: "sourceYear",    title: "An",              width: 80  },
                     { accessor: "balanceType",   title: "Tip balanță",     width: 120 },
-                    { accessor: "grantedDays",   title: "Zile acordate",   width: 120 },
+                    {
+                        accessor: "grantedDays",
+                        title: "Zile acordate",
+                        width: 130,
+                        render: (record) => (
+                            <NumberInput
+                                value={Number(record.grantedDays ?? 0)}
+                                onChange={(v) => handleGrantedDaysChange(record.userLeaveBalanceId, v)}
+                                min={0}
+                                step={1}
+                                size="xs"
+                                w={100}
+                                onClick={(e) => e.stopPropagation()}
+                            />
+                        ),
+                    },
                     { accessor: "usedDays",      title: "Zile utilizate",  width: 120 },
                     { accessor: "remainingDays", title: "Zile rămase",     width: 110 },
                     { accessor: "validFrom",     title: "Valabil de la",   width: 120 },
