@@ -99,7 +99,7 @@ export function Navbar({ collapsed, onToggle }) {
                         <NavItem
                             to="/manager/team"
                             icon={UsersRound}
-                            label="Echipă"
+                            label="Administrare echipă"
                             active={isActiveExact("/manager/team")}
                         />
                     </>

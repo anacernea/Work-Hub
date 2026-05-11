@@ -5,8 +5,6 @@ import {getFreeDays, getLeaveTypes} from "../api/LeaveApi";
 import {getStatusByMonthAndUser, getUsers, getWorkLogsByMonth, updateStatusForMonthForUser, getUsersByTeam} from "../api/UserApi";
 import {getCurrentMonth, getPreviousMonth} from "../utils/dateUtils";
 import {getCompanySettingsByCompanyId} from "../api/CompanyApi";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
 
 export default function TeamCalendar() {
 
@@ -308,83 +306,6 @@ export default function TeamCalendar() {
     const getGrandTotalWorkedHours = () => {
         return displayedUsers.reduce((sum, user) => sum + getTotalWorkedHoursForUser(user.userId), 0);
     };
-
-    const handleDownloadReport = (workedHoursReport) => {
-        const headerRow = workedHoursReport ? [
-            "Angajat",
-            ...days.map((day) => `${getWeekday(day)} ${day}`),
-            "Total ore lucrate",
-        ] :
-            [
-                "Angajat",
-                ...days.map((day) => `${getWeekday(day)} ${day}`),
-            ]
-        ;
-
-        const dataRows = displayedUsers.map((user) => {
-            const row = [`${user.firstName} ${user.lastName}`];
-
-            days.forEach((day) => {
-                const dateKey = `${selectedMonth}-${String(day).padStart(2, "0")}`;
-                const key = `${user.userId}-${dateKey}`;
-                if(workedHoursReport) {
-                    const workedHours = workLogMap[key]?.[0] ?? 0;
-                    row.push(workedHours);
-                }
-                else{
-                    const leaveHours = workLogMap[key]?.[1] ?? 0;
-                    row.push(leaveHours);
-                }
-
-            });
-            if(workedHoursReport)
-                row.push(getTotalWorkedHoursForUser(user.userId));
-            return row;
-        });
-
-        const leaveTotalsRow = [
-            "Total persoane în concediu",
-            ...days.map((day) => (isNonWorkingDay(day) ? "" : (getEmployeesOnLeaveCount(day) || "-"))),
-            "-",
-        ];
-
-        const workedTotalsRow = [
-            "Total ore lucrate",
-            ...days.map((day) => (isNonWorkingDay(day) ? "" : getTotalWorkedHoursForDay(day))),
-            getGrandTotalWorkedHours(),
-        ];
-
-        const worksheetData = workedHoursReport ? [headerRow, ...dataRows, leaveTotalsRow, workedTotalsRow] : [headerRow, ...dataRows, leaveTotalsRow];
-
-        const worksheet = XLSX.utils.aoa_to_sheet(worksheetData); //array of arrays -> foaie excel
-        const workbook = XLSX.utils.book_new(); //excel nou
-
-        worksheet["!cols"] = [
-            { wch: 25 },
-            ...days.map(() => ({ wch: 10 })),
-            { wch: 12 },
-        ];
-
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Raport");
-
-        //format binar
-        const excelBuffer = XLSX.write(workbook, {
-            bookType: "xlsx",
-            type: "array",
-        });
-
-        //blob (container de date binare)
-        const fileData = new Blob([excelBuffer], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
-        });
-
-        if(workedHoursReport)
-            saveAs(fileData, `raport-pontaj-${selectedMonth}.xlsx`);
-        else
-            saveAs(fileData, `raport-concedii-${selectedMonth}.xlsx`);
-
-    };
-
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -699,29 +620,6 @@ export default function TeamCalendar() {
 
                 </div>
             </div>
-
-            {/* {isAdmin && (
-                <div className="px-10 flex flex-col gap-5">
-                    <div>
-                        <button
-                            onClick={() => handleDownloadReport(workedHoursReport)}
-                            className="bg-[#a40433] text-white px-4 py-2 rounded-lg"
-                        >
-                            Descarcă raportul de pontaj
-                        </button>
-                    </div>
-
-                    <div>
-                        <button
-                            onClick={() => handleDownloadReport(!workedHoursReport)}
-                            className="bg-[#a40433] text-white px-4 py-2 rounded-lg"
-                        >
-                            Descarcă raportul de concedii
-                        </button>
-                    </div>
-                </div>
-            )} */}
-
         </div>
     );
 }

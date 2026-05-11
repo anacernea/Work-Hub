@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { getUsersByTeam } from "../../api/UserApi";
 import TeamUserDays from "./components/TeamUserDays";
 import TeamHistory from "./components/TeamHistory";
+import ManagerReports from "./components/ManagerReports";
 
 const TABS = [
     { key: 'echipa',   label: 'Echipă' },
@@ -106,9 +107,7 @@ export default function ManagerTeam() {
 
                 {activeTab === 'istoric' && <TeamHistory />}
 
-                {activeTab === 'rapoarte' && (
-                    <p className="text-gray-500 text-sm">Rapoarte</p>
-                )}
+                {activeTab === 'rapoarte' && <ManagerReports />}
 
             </div>
         </div>

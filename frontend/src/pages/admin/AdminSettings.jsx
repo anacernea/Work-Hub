@@ -10,6 +10,7 @@ import AdminTeams from "./components/AdminTeams";
 import AdminUsers from "./components/AdminUsers";
 import AdminUserDays from "./components/AdminUserDays";
 import AdminLeaveRequests from "./components/AdminLeaveRequests";
+import AdminReports from "./components/AdminReports";
 
 const TABS = [
     { key: "employees", label: "Angajați" },
@@ -415,9 +416,7 @@ export default function AdminSettings() {
 
                 {/* TAB - Reports */}
                 {activeTab === "reports" && (
-                    <div className="text-gray-500 text-sm">
-                        Rapoarte
-                    </div>
+                    <AdminReports />
                 )}
 
                 {/* TAB 3 - Free Days */}
