@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "mantine-datatable";
 import "mantine-datatable/styles.layer.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { LoadingOverlay, NumberInput, Select } from "@mantine/core";
 import { getCompanySettingsByCompanyId, updateCalendarVisibleForEveryone, updateFullTimeHours, updatePartTimeHours } from "../../api/CompanyApi";
@@ -23,10 +23,14 @@ const TABS = [
     { key: "general", label: "Setări generale" },
 ];
 
+const VALID_TABS = TABS.map(t => t.key);
+
 export default function AdminSettings() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const initialTab = VALID_TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "employees";
     const [companyId, setCompanyId] = useState(null);
-    const [activeTab, setActiveTab] = useState("employees");
+    const [activeTab, setActiveTab] = useState(initialTab);
 
     // general settings
     const [settings, setSettings] = useState(null);

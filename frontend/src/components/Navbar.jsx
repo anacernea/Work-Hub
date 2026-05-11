@@ -72,7 +72,7 @@ export function Navbar({ collapsed, onToggle }) {
                 <NavItem
                     to="/dashboard"
                     icon={Home}
-                    label="Home"
+                    label="Concediile mele"
                     active={isDashboardActive}
                 />
                 <NavItem

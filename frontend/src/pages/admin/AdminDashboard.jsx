@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { IconUsers, IconUser } from "@tabler/icons-react";
+import { useNavigate, Link } from "react-router-dom";
+import { IconUsers, IconUser, IconX } from "@tabler/icons-react";
 import { getTeams } from "../../api/CompanyApi";
 import { getActiveUsers } from "../../api/UserApi";
 import { getLeaveTypes } from "../../api/LeaveApi";
@@ -13,6 +13,9 @@ export default function AdminDashboard() {
     const [users, setUsers] = useState([]);
     const [leaveTypes, setLeaveTypes] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [roadmapDismissed, setRoadmapDismissed] = useState(
+        () => localStorage.getItem("roadmap_dismissed") === "true"
+    );
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
@@ -30,6 +33,16 @@ export default function AdminDashboard() {
 
     const membersOf = (teamId) => users.filter(u => u.team?.teamId === teamId);
 
+    const dismissRoadmap = () => {
+        localStorage.setItem("roadmap_dismissed", "true");
+        setRoadmapDismissed(true);
+    };
+
+    const openRoadmap = () => {
+        localStorage.setItem("roadmap_dismissed", "false");
+        setRoadmapDismissed(false);
+    };
+
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -41,11 +54,62 @@ export default function AdminDashboard() {
     return (
         <div className="min-h-screen bg-gray-50">
 
-            <div className="flex justify-between items-center px-6 pt-6 pb-4">
+            <div className="flex justify-between items-center px-6 pt-6 pb-6">
                 <h1 className="text-3xl font-bold text-[#a40433]">
                     {user.company?.name}
                 </h1>
+                {roadmapDismissed && (
+                    <button
+                        onClick={openRoadmap}
+                        className="w-7 h-7 rounded-full border border-gray-300 bg-white text-gray-500 hover:text-[#a40433] hover:border-[#a40433] transition-colors text-sm font-semibold flex items-center justify-center shadow-sm"
+                        aria-label="Ajutor configurare"
+                    >
+                        ?
+                    </button>
+                )}
             </div>
+
+            {!roadmapDismissed && (
+                <div className="mx-6 mb-2 bg-white border border-gray-200 rounded-xl shadow-sm px-6 py-5 relative">
+                    <button
+                        onClick={dismissRoadmap}
+                        className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition-colors"
+                        aria-label="Închide"
+                    >
+                        <IconX size={16} />
+                    </button>
+
+                    <p className="font-semibold text-gray-800 mb-3">Bine ai venit pe platforma Concediu Plus!</p>
+                    <p className="text-sm text-gray-500 mb-6">Urmează acești pași pentru a configura datele organizației.</p>
+
+                    <div className="flex flex-col sm:flex-row gap-6 sm:gap-20">
+
+                        <div className="flex flex-col gap-1.5">
+                            <p className="text-sm text-gray-500 mb-3">1. Pentru început, configurează regulile principale:</p>
+                            <Link to="/admin/settings?tab=general" className="text-sm text-[#a40433] hover:underline">
+                                Configurează setările companiei
+                            </Link>
+                            <Link to="/admin/settings?tab=leaveTypes" className="text-sm text-[#a40433] hover:underline">
+                                Configurează tipurile de concediu
+                            </Link>
+                            <Link to="/admin/settings?tab=freeDays" className="text-sm text-[#a40433] hover:underline">
+                                Configurează zilele libere
+                            </Link>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <p className="text-sm text-gray-500 mb-3">2. Odată ce ai configurat sistemul, adaugă date:</p>
+                            <Link to="/admin/settings?tab=employees" className="text-sm text-[#a40433] hover:underline">
+                                Adaugă angajați
+                            </Link>
+                            <Link to="/admin/settings?tab=teams" className="text-sm text-[#a40433] hover:underline">
+                                Adaugă echipe
+                            </Link>
+                        </div>
+
+                    </div>
+                </div>
+            )}
 
             <div className="px-6 py-6 flex flex-col gap-10">
 
