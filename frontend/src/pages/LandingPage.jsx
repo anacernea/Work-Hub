@@ -16,23 +16,29 @@ export default function LandingPage() {
                 </p>
                 <div className="flex gap-4">
                     <Link
-                        to="/register"
-                        className="px-6 py-3 bg-[#a40433] text-white rounded-lg font-semibold hover:bg-[#87032a] transition-colors"
-                    >
-                        Începe acum
-                    </Link>
-                    <Link
                         to="/login"
                         className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                     >
                         Autentifică-te
                     </Link>
+                    <Link
+                        to="/register"
+                        className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                    >
+                        Înregistrează organizația ta
+                    </Link>
+
                 </div>
             </section>
 
             {/* Features */}
             <section className="py-16 px-6 bg-white">
                 <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <FeatureCard
+                        icon={<Users className="h-8 w-8 text-[#a40433]" />}
+                        title="Gestionare Echipe"
+                        description="Administrează echipele și angajații dintr-un singur loc."
+                    />
                     <FeatureCard
                         icon={<Calendar className="h-8 w-8 text-[#a40433]" />}
                         title="Calendar Echipă"
@@ -46,12 +52,7 @@ export default function LandingPage() {
                     <FeatureCard
                         icon={<BarChart2 className="h-8 w-8 text-[#a40433]" />}
                         title="Rapoarte"
-                        description="Statistici detaliate despre utilizarea zilelor de concediu."
-                    />
-                    <FeatureCard
-                        icon={<Users className="h-8 w-8 text-[#a40433]" />}
-                        title="Gestionare Echipe"
-                        description="Administrează echipele și angajații dintr-un singur loc."
+                        description="Statistici și rapoarte detaliate despre utilizarea zilelor de concediu."
                     />
                 </div>
             </section>

@@ -33,9 +33,21 @@ export default function Login() {
                 localStorage.setItem('token', token);
                 if (user.temporaryPassword) {
                     setMessage({ text: 'Este recomandat să schimbi parola temporară!', type: 'success' });
-                    setTimeout(() => navigate('/dashboard'), 2000);
+                    setTimeout(() => {
+                        if (user.profile === "ADMIN" || user.profile === "ADMIN_MANAGER")
+                            navigate('/admin/dashboard', { replace: true });
+                        else if (user.profile === "MANAGER")
+                            navigate('/manager/dashboard', { replace: true });
+                        else
+                            navigate('/dashboard', { replace: true });
+                    }, 2000);
                 } else {
-                    navigate('/dashboard', { replace: true });
+                    if(user.profile === "ADMIN" || user.profile === "ADMIN_MANAGER")
+                        navigate('/admin/dashboard', { replace: true });
+                    else if (user.profile === "MANAGER")
+                        navigate('/manager/dashboard', { replace: true });
+                    else
+                        navigate('/dashboard', { replace: true });
                 }
             }
 
@@ -112,16 +124,6 @@ export default function Login() {
                         Autentifică-te
                     </button>
                 </form>
-
-                {/* DE MUTAT IN PROFIL
-                <div className="mt-5 pt-5 border-t border-gray-100 text-center">
-                    <button
-                        onClick={() => navigate('/change-password')}
-                        className="text-sm text-[#a40433] hover:text-[#87032a] transition-colors"
-                    >
-                        Schimbă parola temporară
-                    </button>
-                </div> */}  
 
                 <div className="mt-5 pt-5 border-t border-gray-100 text-center">
                     <button
