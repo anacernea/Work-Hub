@@ -107,6 +107,12 @@ export default function AdminDashboard() {
                             </Link>
                         </div>
 
+                        <div className="flex flex-col gap-1.5 text-gray-500">
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Observații</p>
+                            <p className="text-sm">Un angajat poate avea cererile aprobate automat sau de către managerul echipei din care face parte.</p>
+                            <p className="text-sm">Toți angajații care au nevoie de aprobare pentru cereri de concediu trebuie sa aparțină unei echipe.</p>
+                            <p className="text-sm">Un angajat poate sa fie managerul unei echipe doar dacă are rolul de manager.</p>
+                        </div>
                     </div>
                 </div>
             )}

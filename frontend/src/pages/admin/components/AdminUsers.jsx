@@ -390,7 +390,7 @@ export default function AdminUsers({ embedded = false }) {
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-900 mb-1">
-                                            Profil <span className="text-red-600">*</span>
+                                            Rol <span className="text-red-600">*</span>
                                         </label>
                                         <Select
                                             data={PROFILE_OPTIONS}
