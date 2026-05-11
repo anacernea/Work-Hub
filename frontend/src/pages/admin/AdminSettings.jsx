@@ -9,11 +9,13 @@ import { getLeaveTypes, addLeaveType, updateLeaveType, getFreeDays, addFreeDay, 
 import AdminTeams from "./components/AdminTeams";
 import AdminUsers from "./components/AdminUsers";
 import AdminUserDays from "./components/AdminUserDays";
+import AdminLeaveRequests from "./components/AdminLeaveRequests";
 
 const TABS = [
     { key: "employees", label: "Angajați" },
     { key: "teams", label: "Echipe" },
     { key: "userDays", label: "Zile concediu" },
+    { key: "leaveRequests", label: "Cereri de concediu" },
     { key: "leaveTypes", label: "Tipuri de concediu" },
     { key: "freeDays", label: "Zile libere" },
     { key: "reports", label: "Rapoarte" },
@@ -284,6 +286,9 @@ export default function AdminSettings() {
 
                 {/* TAB - User Days */}
                 {activeTab === "userDays" && <AdminUserDays embedded />}
+
+                {/* TAB - Leave Requests */}
+                {activeTab === "leaveRequests" && <AdminLeaveRequests embedded />}
 
                 {/* TAB 1 - General Settings */}
                 {activeTab === "general" && (

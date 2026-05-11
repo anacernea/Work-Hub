@@ -33,6 +33,11 @@ public class LeaveRequestProvider {
         return leaveRequestRepository.findLeaveRequestsByApproverId(approverId);
     }
 
+    public List<LeaveRequest> getLeaveRequestsByCompanyId(Integer companyId)
+    {
+        return leaveRequestRepository.findLeaveRequestsByCompanyId(companyId);
+    }
+
     public LeaveRequest addLeaveRequest(LeaveRequest leaveRequest)
     {
         boolean overlaps = leaveRequestRepository.existsOverlappingRequest(leaveRequest.getUser().getUserId(), leaveRequest.getStartDate(), leaveRequest.getEndDate());
@@ -67,6 +72,25 @@ public class LeaveRequestProvider {
     public void deleteLeaveRequest(Integer leaveRequestId)
     {
         leaveRequestRepository.deleteById(leaveRequestId);
+    }
+
+    public LeaveRequest adminUpdateLeaveRequest(Integer leaveRequestId, LeaveRequestStatus status, String comment, LocalDate startDate, LocalDate endDate, Integer requestedDays)
+    {
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId)
+                .orElseThrow(() -> new BusinessException("Data not found", "DATA_NOT_FOUND"));
+        leaveRequest.setStatus(status);
+        leaveRequest.setComment(comment);
+        leaveRequest.setStartDate(startDate);
+        leaveRequest.setEndDate(endDate);
+        leaveRequest.setRequestedDays(requestedDays);
+        if (status == LeaveRequestStatus.APPROVED) {
+            leaveRequest.setApprovedAt(LocalDateTime.now());
+            leaveRequest.setRejectedAt(null);
+        } else if (status == LeaveRequestStatus.REJECTED) {
+            leaveRequest.setRejectedAt(LocalDateTime.now());
+            leaveRequest.setApprovedAt(null);
+        }
+        return leaveRequestRepository.save(leaveRequest);
     }
 
     public LeaveRequest updateApprovedLeaveRequest(Integer leaveRequestId, LocalDate endDate, Integer requestedDays)

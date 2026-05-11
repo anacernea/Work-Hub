@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import gba.leave.constants.LeaveRequestStatus;
 import gba.leave.exceptions.BusinessException;
+import gba.leave.dto.AdminUpdateLeaveRequestDto;
 import gba.leave.dto.ReviewLeaveRequestDto;
 import gba.leave.entity.FreeDay;
 import gba.leave.entity.LeaveRequest;
@@ -162,6 +163,14 @@ public class LeaveController {
         return leaveRequestService.getLeaveRequestsByApproverId(approverId);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/getLeaveRequestsByCompanyId/{companyId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<LeaveRequest> getLeaveRequestsByCompanyId(@PathVariable("companyId") Integer companyId)
+    {
+        return leaveRequestService.getLeaveRequestsByCompanyId(companyId);
+    }
+
     @PostMapping("/addLeaveRequest")
     @ResponseStatus(HttpStatus.CREATED)
     public LeaveRequest addLeaveRequest(@RequestBody LeaveRequest leaveRequest)
@@ -218,7 +227,40 @@ public class LeaveController {
         leaveRequestService.cancelLeaveRequest(leaveRequestId);
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN_MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/adminUpdateLeaveRequest/{leaveRequestId}")
+    @ResponseStatus(HttpStatus.OK)
+    public LeaveRequest adminUpdateLeaveRequest(@PathVariable("leaveRequestId") Integer leaveRequestId, @RequestBody AdminUpdateLeaveRequestDto dto)
+    {
+        LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
+        LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
+        User user = userService.getUserById(leaveRequest.getUser().getUserId());
+
+        boolean wasApproved = leaveRequest.getStatus() == LeaveRequestStatus.APPROVED;
+        boolean willBeApproved = dto.getStatus() == LeaveRequestStatus.APPROVED;
+
+        if (wasApproved) {
+            workLogService.updateWorkLogsForLeaveRequest(leaveRequest, false);
+            if (leaveType.getRequiresTracking()) {
+                userLeaveBalanceService.restoreUsedDays(leaveRequestId);
+            }
+        }
+
+        Integer newRequestedDays = workLogService.countWorkingDays(user, dto.getStartDate(), dto.getEndDate());
+
+        LeaveRequest updated = leaveRequestService.adminUpdateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment(), dto.getStartDate(), dto.getEndDate(), newRequestedDays);
+
+        if (willBeApproved) {
+            workLogService.updateWorkLogsForLeaveRequest(updated, true);
+            if (leaveType.getRequiresTracking()) {
+                userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, newRequestedDays, leaveRequestId);
+            }
+        }
+
+        return updated;
+    }
+
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN_MANAGER', 'ADMIN')")
     @PutMapping("/updateLeaveRequest/{leaveRequestId}")
     @ResponseStatus(HttpStatus.OK)
     public LeaveRequest updateLeaveRequest(@PathVariable("leaveRequestId") Integer leaveRequestId, @RequestBody ReviewLeaveRequestDto dto)

@@ -30,6 +30,11 @@ public class LeaveRequestService {
         return leaveRequestProvider.getLeaveRequestsByApproverId(approverId);
     }
 
+    public List<LeaveRequest> getLeaveRequestsByCompanyId(Integer companyId)
+    {
+        return leaveRequestProvider.getLeaveRequestsByCompanyId(companyId);
+    }
+
     public LeaveRequest addLeaveRequest(LeaveRequest leaveRequest)
     {
         return leaveRequestProvider.addLeaveRequest(leaveRequest);
@@ -53,6 +58,11 @@ public class LeaveRequestService {
     public LeaveRequest updateStatus(Integer leaveRequestId, LeaveRequestStatus status)
     {
         return leaveRequestProvider.updateStatus(leaveRequestId, status);
+    }
+
+    public LeaveRequest adminUpdateLeaveRequest(Integer leaveRequestId, LeaveRequestStatus status, String comment, LocalDate startDate, LocalDate endDate, Integer requestedDays)
+    {
+        return leaveRequestProvider.adminUpdateLeaveRequest(leaveRequestId, status, comment, startDate, endDate, requestedDays);
     }
 
     public LeaveRequest updateApprovedLeaveRequest(Integer leaveRequestId, LocalDate endDate, Integer requestedDays)

@@ -40,6 +40,11 @@ export function getLeaveRequestsByUserId(userId)
     return apiGet(`/getLeaveRequestsByUserId/${userId}`);
 }
 
+export function getLeaveRequestsByCompanyId(companyId)
+{
+    return apiGet(`/getLeaveRequestsByCompanyId/${companyId}`);
+}
+
 export function updateLeaveRequestStatus(leaveRequestId, status) {
     return apiPut(`/updateStatus/${leaveRequestId}/${status}`, null);
 }
@@ -58,6 +63,10 @@ export function getLeaveRequestsByApproverId(approverId) {
 
 export function updateLeaveRequest(leaveRequestId, body) {
     return apiPut(`/updateLeaveRequest/${leaveRequestId}`, body);
+}
+
+export function adminUpdateLeaveRequest(leaveRequestId, body) {
+    return apiPut(`/adminUpdateLeaveRequest/${leaveRequestId}`, body);
 }
 
 export function updateApprovedLeaveRequest(leaveRequestId, endDate) {

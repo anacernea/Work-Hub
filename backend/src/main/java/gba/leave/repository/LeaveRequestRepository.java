@@ -29,5 +29,8 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Inte
            " and l.startDate <= :endDate" +
            " and l.endDate >= :startDate")
     boolean existsOverlappingRequest(Integer userId, LocalDate startDate, LocalDate endDate);
+
+    @Query("select l from LeaveRequest l where l.user.company.companyId = :companyId order by l.createdAt desc")
+    List<LeaveRequest> findLeaveRequestsByCompanyId(Integer companyId);
 }
 
