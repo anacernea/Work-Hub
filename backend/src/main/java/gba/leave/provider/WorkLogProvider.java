@@ -390,6 +390,30 @@ public class WorkLogProvider {
         workLogRepository.saveAll(logs);
     }
 
+    @Transactional
+    public void updateWorkLogsFromTodayForUser(User user) {
+        LocalDate today = LocalDate.now();
+        LocalDate future = today.plusMonths(7);
+
+        int newHours = getWorkedHours(user);
+
+        List<WorkLog> logs = workLogRepository.findByUser_UserIdAndDateBetween(user.getUserId(), today, future);
+
+        for (WorkLog workLog : logs) {
+            LocalDate date = workLog.getDate();
+            boolean isWeekend = (date.getDayOfWeek() == DayOfWeek.SATURDAY) || (date.getDayOfWeek() == DayOfWeek.SUNDAY);
+            if (isWeekend) continue;
+
+            if (workLog.getWorkedHours() != null && workLog.getWorkedHours() > 0) {
+                workLog.setWorkedHours(newHours);
+            } else if (workLog.getLeaveHours() != null && workLog.getLeaveHours() > 0) {
+                workLog.setLeaveHours(newHours);
+            }
+        }
+
+        workLogRepository.saveAll(logs);
+    }
+
     public WorkLogStatus getStatusByMonthAndUser(YearMonth month, Integer userId)
     {
         userRepository.findById(userId).orElseThrow(() -> new BusinessException("User not found.", "DATA_NOT_FOUND"));

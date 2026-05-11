@@ -1,5 +1,6 @@
 package gba.leave.provider;
 
+import gba.leave.constants.UserEmploymentType;
 import gba.leave.constants.UserProfile;
 import gba.leave.constants.UserStatus;
 import gba.leave.constants.WorkLogStatus;
@@ -29,6 +30,9 @@ public class UserProvider
 
     @Autowired
     TeamRepository teamRepository;
+
+    @Autowired
+    WorkLogProvider workLogProvider;
 
     PasswordEncryptionService passwordEncryptionService = new PasswordEncryptionService();
 
@@ -191,6 +195,8 @@ public class UserProvider
                 user.setApprover(null);
             }
 
+            boolean employmentTypeChanged = user.getEmploymentType() != null && !user.getEmploymentType().equals(oldUser.getEmploymentType());
+
             oldUser.setFirstName(user.getFirstName());
             oldUser.setLastName(user.getLastName());
             oldUser.setEmail(user.getEmail());
@@ -217,7 +223,13 @@ public class UserProvider
                 oldUser.setApprover(null);
             }
 
-            return userRepository.save(oldUser);
+            User savedUser = userRepository.save(oldUser);
+
+            if (employmentTypeChanged) {
+                workLogProvider.updateWorkLogsFromTodayForUser(savedUser);
+            }
+
+            return savedUser;
         }
         else
         {
