@@ -128,7 +128,7 @@ public class LeaveController {
     }
 
     // leave balance
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'ADMIN_MANAGER')")
     @GetMapping("/getUserLeaveBalances")
     @ResponseStatus(HttpStatus.OK)
     public List<UserLeaveBalance> getUserLeaveBalances(){return userLeaveBalanceService.getUserLeaveBalances();}
@@ -140,7 +140,7 @@ public class LeaveController {
         return userLeaveBalanceService.getUserLeaveBalancesByUserId(userId);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'ADMIN_MANAGER')")
     @PutMapping("/updateUserLeaveBalance/{userLeaveBalanceId}")
     @ResponseStatus(HttpStatus.OK)
     public UserLeaveBalance updateUserLeaveBalance(@PathVariable("userLeaveBalanceId") Integer userLeaveBalanceId, @RequestBody UserLeaveBalance userLeaveBalance)

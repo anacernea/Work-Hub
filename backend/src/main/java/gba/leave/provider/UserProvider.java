@@ -125,6 +125,7 @@ public class UserProvider
         User user = request.getUser();
         user.setCompany(company);
         user.setProfile(UserProfile.ADMIN_MANAGER);
+        user.setEmploymentType(UserEmploymentType.FULL_TIME);
         user.setPassword(passwordEncryptionService.encryptPassword(request.getPassword()));
         user.setStatus(UserStatus.ACTIV);
         return userRepository.save(user);
