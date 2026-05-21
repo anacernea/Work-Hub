@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Notification } from "@mantine/core";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck, IconX, IconInfoCircle } from "@tabler/icons-react";
 import { mainColor } from "../../utils/colorsUtils";
 import { addCompany } from "../../api/CompanyApi";
+
+const PASSWORD_RULES = [
+    { label: 'Minimum 8 caractere', test: p => p.length >= 8 },
+    { label: 'Cel puțin o literă mare', test: p => /[A-Z]/.test(p) },
+    { label: 'Cel puțin o literă mică', test: p => /[a-z]/.test(p) },
+    { label: 'Cel puțin un caracter special', test: p => /[^A-Za-z0-9]/.test(p) },
+]
 
 export default function Register() {
     const [companyName, setCompanyName] = useState('')
@@ -11,11 +18,24 @@ export default function Register() {
     const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
     const [message, setMessage] = useState(null)
     const navigate = useNavigate()
 
+    const passwordValid = PASSWORD_RULES.every(r => r.test(password))
+
     const handleSubmit = async e => {
         e.preventDefault()
+
+        if (!passwordValid) {
+            setMessage({ text: 'Parola nu respectă cerințele de securitate.', type: 'error' })
+            return
+        }
+
+        if (password !== confirmPassword) {
+            setMessage({ text: 'Parolele nu coincid.', type: 'error' })
+            return
+        }
 
         try {
             const body = {
@@ -32,7 +52,7 @@ export default function Register() {
             if (error.message.includes('Failed to fetch')) {
                 setMessage({ text: 'Eroare la conectare la server.', type: 'error' })
             } else {
-                setMessage({ text: 'Înregistrarea a eșuat. Verificați datele introduse.', type: 'error' })
+                setMessage({ text: error.message || 'Înregistrarea a eșuat. Verificați datele introduse.', type: 'error' })
             }
         }
     }
@@ -70,10 +90,10 @@ export default function Register() {
             <div className="w-full max-w-md bg-white rounded-xl border border-gray-100 shadow-sm p-8">
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-sm font-medium text-gray-700">Nume companie</label>
+                        <label className="text-sm font-medium text-gray-700">Nume organizație</label>
                         <input
                             type="text"
-                            placeholder="Ex: Acme SRL"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={companyName}
                             onChange={e => setCompanyName(e.target.value)}
@@ -85,7 +105,7 @@ export default function Register() {
                         <label className="text-sm font-medium text-gray-700">Prenume</label>
                         <input
                             type="text"
-                            placeholder="Ex: Ion"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={firstName}
                             onChange={e => setFirstName(e.target.value)}
@@ -97,7 +117,7 @@ export default function Register() {
                         <label className="text-sm font-medium text-gray-700">Nume</label>
                         <input
                             type="text"
-                            placeholder="Ex: Popescu"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={lastName}
                             onChange={e => setLastName(e.target.value)}
@@ -109,7 +129,7 @@ export default function Register() {
                         <label className="text-sm font-medium text-gray-700">Email</label>
                         <input
                             type="email"
-                            placeholder="adresa@email.com"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
@@ -121,12 +141,45 @@ export default function Register() {
                         <label className="text-sm font-medium text-gray-700">Parolă</label>
                         <input
                             type="password"
-                            placeholder="••••••••"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={password}
                             onChange={e => setPassword(e.target.value)}
                             required
                         />
+                        <div className="border rounded-lg px-3 py-2 mt-0.5">
+                            <p className="text-xs font-medium mb-1 flex items-center gap-1">
+                                <IconInfoCircle size={13} /> Cerințe parolă:
+                            </p>
+                            <ul className="space-y-0.5">
+                                {PASSWORD_RULES.map(rule => {
+                                    const met = password.length > 0 && rule.test(password)
+                                    return (
+                                        <li key={rule.label} className={`text-xs flex items-center gap-1 ${met ? 'text-green-600' : 'text-gray-500'}`}>
+                                            {met ? <IconCheck size={11} /> : <span className="w-[11px] text-center">•</span>}
+                                            {rule.label}
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-gray-700">Confirmare parolă</label>
+                        <input
+                            type="password"
+                            placeholder=""
+                            className={`border px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition ${
+                                confirmPassword && confirmPassword !== password ? 'border-red-300' : 'border-gray-200'
+                            }`}
+                            value={confirmPassword}
+                            onChange={e => setConfirmPassword(e.target.value)}
+                            required
+                        />
+                        {confirmPassword && confirmPassword !== password && (
+                            <p className="text-xs text-red-500">Parolele nu coincid.</p>
+                        )}
                     </div>
 
                     <button

@@ -97,7 +97,7 @@ export default function Login() {
                         <label className="text-sm font-medium text-gray-700">Email</label>
                         <input
                             type="email"
-                            placeholder="adresa@email.com"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
@@ -109,7 +109,7 @@ export default function Login() {
                         <label className="text-sm font-medium text-gray-700">Parolă</label>
                         <input
                             type="password"
-                            placeholder="••••••••"
+                            placeholder=""
                             className="border border-gray-200 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 focus:border-[#a40433] transition"
                             value={password}
                             onChange={e => setPassword(e.target.value)}

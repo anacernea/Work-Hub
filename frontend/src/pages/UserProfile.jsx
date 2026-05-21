@@ -321,11 +321,11 @@ export default function UserProfile() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Parolă temporară <span className="text-red-600">*</span>
+                                        Parolă temporară 
                                     </label>
                                     <input
                                         type="password"
-                                        placeholder="••••••••"
+                                        placeholder=""
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={pwForm.temporaryPassword}
                                         onChange={e => setPwForm(f => ({ ...f, temporaryPassword: e.target.value }))}
@@ -334,11 +334,11 @@ export default function UserProfile() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Parolă nouă <span className="text-red-600">*</span>
+                                        Parolă nouă 
                                     </label>
                                     <input
                                         type="password"
-                                        placeholder="••••••••"
+                                        placeholder=""
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={pwForm.newPassword}
                                         onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
@@ -347,11 +347,11 @@ export default function UserProfile() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Confirmare parolă nouă <span className="text-red-600">*</span>
+                                        Confirmare parolă nouă
                                     </label>
                                     <input
                                         type="password"
-                                        placeholder="••••••••"
+                                        placeholder=""
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={pwForm.confirmPassword}
                                         onChange={e => setPwForm(f => ({ ...f, confirmPassword: e.target.value }))}
