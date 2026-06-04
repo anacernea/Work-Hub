@@ -38,7 +38,7 @@ public class WorkLog implements Serializable {
     private Integer leaveHours;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     private WorkLogStatus status;
 
     public User getUser() {

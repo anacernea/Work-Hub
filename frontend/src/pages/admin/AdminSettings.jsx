@@ -595,7 +595,7 @@ export default function AdminSettings() {
                                         />
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4">
+                                {/* <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-900 mb-1">Sold negativ</label>
                                         <Select
@@ -608,7 +608,7 @@ export default function AdminSettings() {
                                             allowDeselect={false}
                                         />
                                     </div>
-                                </div>
+                                </div> */}
                                 <div className="flex justify-end gap-3 pt-4">
                                     <button
                                         type="button"
