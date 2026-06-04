@@ -88,14 +88,13 @@ public class UserProvider
         {
             throw new BusinessException("Acest cont este inactiv.", "ERROR");
         }
-        if(password.equals(user.getPassword())) //pt parola temporara
-        {
+        if (!passwordEncryptionService.checkPassword(password, user.getPassword())) {
+            throw new BusinessException("Parola incorecta pentru email-ul " + email, "PASS_ERR");
+        }
+        if (password.equals(tempPasswordNewUsers)) {
             user.setPassword(null);
             user.setTemporaryPassword(true);
             return user;
-        }
-        if (!passwordEncryptionService.checkPassword(password, user.getPassword())) {
-            throw new BusinessException("Parola incorecta pentru email-ul " + email, "PASS_ERR");
         }
         user.setPassword(null);
         return user;
@@ -115,7 +114,7 @@ public class UserProvider
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(
                         "Nu exista un user cu email-ul " + email, "USER_NOT_FOUND"));
-        if(!temporaryPassword.equals(user.getPassword())) //merge doar pt parole temporare necriptate
+        if(!passwordEncryptionService.checkPassword(temporaryPassword, user.getPassword()))
         {
             throw new BusinessException("Parola temporara incorecta pentru email-ul " + email, "PASS_ERR");
         }
@@ -132,7 +131,7 @@ public class UserProvider
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         user.setCompany(admin.getCompany());
-        user.setPassword(tempPasswordNewUsers);
+        user.setPassword(passwordEncryptionService.encryptPassword(tempPasswordNewUsers));
         return userRepository.save(user);
     }
     public User registerUser(RegisterRequest request)
