@@ -10,30 +10,6 @@ export function getActiveUsers()
     return apiGet("/getActiveUsers");
 }
 
-export function getUserDays()
-{
-    return apiGet("/getUserDays");
-}
-
-export function getYears()
-{
-    return apiGet("/getYears");
-}
-
-
-export function getUserDaysById(userId, leaveTypeId, year) {
-    return apiGet(`/getUserDaysById/${userId}/${leaveTypeId}/${year}`);
-}
-
-export function getUserDaysByLeaveTypeIdAndYear(leaveTypeId, year) {
-    return apiGet(`/getUserDaysByLeaveTypeIdAndYear/${leaveTypeId}/${year}`);
-}
-
-export function updateCurrentDays(userId, leaveTypeId, year, days)
-{
-    return apiPut(`/updateCurrentDays/${userId}/${leaveTypeId}/${year}/${days}`);
-}
-
 export function getWorkLogsByMonth(month)
 {
     return apiGet(`/getWorkLogsByMonth/${month}`);

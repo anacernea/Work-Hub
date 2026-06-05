@@ -4,8 +4,6 @@ package gba.leave.repository;
 import gba.leave.constants.UserStatus;
 import gba.leave.entity.Company;
 import gba.leave.entity.User;
-import gba.leave.entity.UserDays;
-import gba.leave.entity.UserDaysId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

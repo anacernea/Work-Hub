@@ -5,10 +5,8 @@ import gba.leave.constants.UserStatus;
 import gba.leave.constants.WorkLogStatus;
 import gba.leave.dto.LoginResponse;
 import gba.leave.entity.User;
-import gba.leave.entity.UserDays;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.entity.WorkLog;
-import gba.leave.service.UserDaysService;
 import gba.leave.service.UserLeaveBalanceService;
 import gba.leave.service.UserService;
 import gba.leave.service.WorkLogService;
@@ -18,12 +16,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -32,9 +27,6 @@ public class UserController
 {
     @Autowired
     UserService userService;
-
-    @Autowired
-    UserDaysService userDaysService;
 
     @Autowired
     WorkLogService workLogService;
@@ -90,39 +82,6 @@ public class UserController
     }
 
 
-    //user days
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/getUserDays")
-    @ResponseStatus(HttpStatus.OK)
-    @Operation(description = "getUserDays")
-    public List<UserDays> getUserDays()
-    {
-        return userDaysService.getUserDays();
-    }
-
-    @GetMapping("/getUserDaysById/{userId}/{leaveTypeId}/{year}")
-    @ResponseStatus(HttpStatus.OK)
-    public UserDays getUserDaysById(@PathVariable("userId") Integer userId, @PathVariable("leaveTypeId") Integer leaveTypeId, @PathVariable("year") Integer year)
-    {
-        return userDaysService.getUserDaysById(userId, leaveTypeId,  year);
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/getUserDaysByLeaveTypeIdAndYear/{leaveTypeId}/{year}")
-    @ResponseStatus(HttpStatus.OK)
-    public List<UserDays> getUserDaysByLeaveTypeIdAndYear(@PathVariable("leaveTypeId") Integer leaveTypeId, @PathVariable("year") Integer year)
-    {
-        return userDaysService.getUserDaysByLeaveTypeIdAndYear(leaveTypeId, year);
-    }
-
-    @GetMapping("/getYears")
-    @ResponseStatus(HttpStatus.OK)
-    @Operation(description = "getYears")
-    public Set<Integer> getYears()
-    {
-        return userDaysService.getYears();
-    }
-
     //work log
     @GetMapping("/getWorkLogs")
     @ResponseStatus(HttpStatus.OK)
@@ -149,20 +108,6 @@ public class UserController
     @PostMapping("/addWorkLogsForMonth/{month}")
     public List<WorkLog> addWorkLogsForMonth(@PathVariable("month") YearMonth month){return workLogService.addWorkLogsForMonth(month);}
 
-    //pt test
-    @PostMapping("/addUserDaysForYear/{year}")
-    public List<UserDays> addUserDaysForYear(@PathVariable("year") Integer year)
-    {
-        return userDaysService.addUserDaysForYear(year);
-    }
-
-    //pt test
-    @PostMapping("/updatePastDaysForYear/{year}")
-    public List<UserDays> updatePastDaysForYear(@PathVariable("year") Integer year)
-    {
-        return userDaysService.updatePastDaysForYear(year);
-    }
-
     //users
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/addUser")
@@ -170,7 +115,6 @@ public class UserController
     public User addUser(@RequestBody User user)
     {
         User savedUser = userService.addUser(user);
-        //userDaysService.addUserDaysForYearForUser(LocalDate.now().getYear(), savedUser);
         userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
         workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
         return savedUser;
@@ -189,14 +133,6 @@ public class UserController
     public void deleteUser(@PathVariable("userId") Integer userId)
     {
         userService.deleteUser(userId);
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/updateCurrentDays/{userId}/{leaveTypeId}/{year}/{days}")
-    @ResponseStatus(HttpStatus.OK)
-    public UserDays updateCurrentDays(@PathVariable("userId") Integer userId, @PathVariable("leaveTypeId") Integer leaveTypeId, @PathVariable("year") Integer year, @PathVariable("days") Integer days)
-    {
-        return userDaysService.updateCurrentDays(userId, leaveTypeId, year, days);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
