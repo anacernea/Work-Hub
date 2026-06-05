@@ -65,13 +65,13 @@ export default function ManagerTeam() {
             <div className="px-6 pt-6 pb-2" />
 
             {/* Tabs */}
-            <div className="px-6 mt-4 border-b border-gray-200">
-                <div className="flex">
+            <div className="px-6 mt-4 border-b border-gray-200 overflow-x-auto scrollbar-hide">
+                <div className="flex min-w-max">
                     {TABS.map(tab => (
                         <button
                             key={tab.key}
                             onClick={() => setActiveTab(tab.key)}
-                            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition border-b-2 -mb-px ${
+                            className={`flex items-center gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-medium transition border-b-2 -mb-px whitespace-nowrap ${
                                 activeTab === tab.key
                                     ? 'border-[#a40433] text-[#a40433]'
                                     : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -86,7 +86,7 @@ export default function ManagerTeam() {
             <div className="px-6 py-6">
 
                 {activeTab === 'echipa' && (
-                    <>
+                    <div className="overflow-x-auto">
                         <DataTable
                             withTableBorder
                             borderRadius="sm"
@@ -110,7 +110,7 @@ export default function ManagerTeam() {
                                 { accessor: "statusLabel", title: "Status", width: 60},
                             ]}
                         />
-                    </>
+                    </div>
                 )}
 
                 {activeTab === 'zile' && <TeamUserDays />}

@@ -263,13 +263,13 @@ export default function AdminSettings() {
             <div className="px-6 pt-6 pb-2" />
 
             {/* TABS */}
-            <div className="px-6 mt-4 border-b border-gray-200">
-                <div className="flex">
+            <div className="px-6 mt-4 border-b border-gray-200 overflow-x-auto scrollbar-hide">
+                <div className="flex min-w-max">
                     {TABS.map(({ key, label }) => (
                         <button
                             key={key}
                             onClick={() => setActiveTab(key)}
-                            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition border-b-2 -mb-px ${
+                            className={`flex items-center gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-medium transition border-b-2 -mb-px whitespace-nowrap ${
                                 activeTab === key
                                     ? "border-[#a40433] text-[#a40433]"
                                     : "border-transparent text-gray-500 hover:text-gray-700"
@@ -377,7 +377,7 @@ export default function AdminSettings() {
                                 + Adaugă tip
                             </button>
                         </div>
-                        <div className="bg-gray-50 flex flex-col">
+                        <div className="overflow-x-auto">
                             <DataTable
                                 withTableBorder
                                 borderRadius="sm"
@@ -434,7 +434,7 @@ export default function AdminSettings() {
                                 + Adaugă zi liberă
                             </button>
                         </div>
-                        <div className="bg-gray-50 flex flex-col">
+                        <div className="overflow-x-auto">
                             <DataTable
                                 withTableBorder
                                 borderRadius="sm"
