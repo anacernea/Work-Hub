@@ -1,7 +1,14 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Notification, Loader } from '@mantine/core';
-import { IconCheck, IconX, IconPencil } from '@tabler/icons-react';
+import { IconCheck, IconX, IconPencil, IconInfoCircle } from '@tabler/icons-react';
+
+const PASSWORD_RULES = [
+    { label: 'Minimum 8 caractere', test: p => p.length >= 8 },
+    { label: 'Cel puțin o literă mare', test: p => /[A-Z]/.test(p) },
+    { label: 'Cel puțin o literă mică', test: p => /[a-z]/.test(p) },
+    { label: 'Cel puțin un caracter special', test: p => /[^A-Za-z0-9]/.test(p) },
+]
 import { getLeaveRequestsByUserId } from '../api/LeaveApi';
 import { updateCompany } from '../api/CompanyApi';
 import { formatDateRo } from '../utils/dateUtils';
@@ -10,7 +17,7 @@ import { getLeaveTypeColor } from '../utils/colorsUtils';
 const TABS = [
     { key: 'personal', label: 'Date personale & echipă' },
     { key: 'history',  label: 'Istoric concedii' },
-    { key: 'password', label: 'Schimbare parolă temporară' },
+    { key: 'password', label: 'Schimbare parolă' },
 ];
 
 const STATUS_BADGE = {
@@ -99,8 +106,14 @@ export default function UserProfile() {
         }
     };
 
+    const passwordValid = PASSWORD_RULES.every(r => r.test(pwForm.newPassword))
+
     const handleChangePassword = async (e) => {
         e.preventDefault();
+        if (!passwordValid) {
+            setPwMessage({ text: 'Parola nu respectă cerințele de securitate.', type: 'error' });
+            return;
+        }
         if (pwForm.newPassword !== pwForm.confirmPassword) {
             setPwMessage({ text: 'Parolele noi nu coincid!', type: 'error' });
             return;
@@ -115,7 +128,7 @@ export default function UserProfile() {
             setPwMessage({ text: 'Parola a fost modificată cu succes!', type: 'success' });
             setPwForm({ temporaryPassword: '', newPassword: '', confirmPassword: '' });
         } catch {
-            setPwMessage({ text: 'Parola temporară incorectă sau a fost deja modificată!', type: 'error' });
+            setPwMessage({ text: 'Parola veche incorectă sau a fost deja modificată!', type: 'error' });
         } finally {
             setPwLoading(false);
         }
@@ -321,7 +334,7 @@ export default function UserProfile() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Parolă temporară 
+                                        Parolă veche
                                     </label>
                                     <input
                                         type="password"
@@ -334,7 +347,7 @@ export default function UserProfile() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
-                                        Parolă nouă 
+                                        Parolă nouă
                                     </label>
                                     <input
                                         type="password"
@@ -344,6 +357,22 @@ export default function UserProfile() {
                                         onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
                                         required
                                     />
+                                    <div className="border rounded-lg px-3 py-2 mt-1.5">
+                                        <p className="text-xs font-medium mb-1 flex items-center gap-1">
+                                            <IconInfoCircle size={13} /> Cerințe parolă:
+                                        </p>
+                                        <ul className="space-y-0.5">
+                                            {PASSWORD_RULES.map(rule => {
+                                                const met = pwForm.newPassword.length > 0 && rule.test(pwForm.newPassword)
+                                                return (
+                                                    <li key={rule.label} className={`text-xs flex items-center gap-1 ${met ? 'text-green-600' : 'text-gray-500'}`}>
+                                                        {met ? <IconCheck size={11} /> : <span className="w-[11px] text-center">•</span>}
+                                                        {rule.label}
+                                                    </li>
+                                                )
+                                            })}
+                                        </ul>
+                                    </div>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-900 mb-1">
@@ -352,11 +381,16 @@ export default function UserProfile() {
                                     <input
                                         type="password"
                                         placeholder=""
-                                        className="w-full border border-gray-300 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
+                                        className={`w-full border px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 ${
+                                            pwForm.confirmPassword && pwForm.confirmPassword !== pwForm.newPassword ? 'border-red-300' : 'border-gray-300'
+                                        }`}
                                         value={pwForm.confirmPassword}
                                         onChange={e => setPwForm(f => ({ ...f, confirmPassword: e.target.value }))}
                                         required
                                     />
+                                    {pwForm.confirmPassword && pwForm.confirmPassword !== pwForm.newPassword && (
+                                        <p className="text-xs text-red-500 mt-1">Parolele nu coincid.</p>
+                                    )}
                                 </div>
                                 <div className="flex justify-center pt-2">
                                     <button

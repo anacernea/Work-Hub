@@ -48,9 +48,14 @@ export default function ManagerTeam() {
             firstName: u.firstName ?? "—",
             lastName: u.lastName ?? "—",
             email: u.email ?? "—",
-            profileLabel: (u.profile ?? "—").toLowerCase(),
+            profileLabel: (u.profile ?? "—").toLowerCase().replace("_", " "),
             employmentTypeLabel: String(u.employmentType ?? "").trim().toLowerCase().replaceAll("_", "-"),
             statusLabel: (u.status ?? "—").toLowerCase(),
+            teamLabel: u.team?.name ?? "—",
+            approverLabel: u.approver ? `${u.approver.firstName ?? ""} ${u.approver.lastName ?? ""}`.trim() : "—",
+            birthday: u.birthday ?? "—",
+            employmentDate: u.employmentDate ?? "—",
+            __raw: u,
         })),
         [members]
     );
@@ -93,11 +98,16 @@ export default function ManagerTeam() {
                             records={records}
                             noRecordsText="Nu există membri în echipă."
                             columns={[
-                                { accessor: "lastName", title: "Nume", render: (r) => `${r.lastName} ${r.firstName}` },
-                                { accessor: "email",               title: "Email"                    },
-                                { accessor: "profileLabel",        title: "Rol",          width: 140 },
-                                { accessor: "employmentTypeLabel", title: "Tip angajare", width: 150 },
-                                { accessor: "statusLabel",         title: "Status",       width: 110 },
+                                { accessor: "lastName", title: "Nume", render: (r) => `${r.lastName} ${r.firstName}`, width: 160 },
+                                { accessor: "email", title: "Email"},
+                                { accessor: "profileLabel", title: "Rol", width: 120},
+                                { accessor: "jobTitle", title: "Funcție", width: 140, render: (r) => r.__raw.jobTitle ?? "—"},
+                                { accessor: "employmentTypeLabel", title: "Contract", width: 120},
+                                { accessor: "teamLabel", title: "Echipă", width: 140},
+                                { accessor: "approverLabel", title: "Approver", width: 160},
+                                { accessor: "birthday", title: "Data nașterii",  width: 100},
+                                { accessor: "employmentDate", title: "Data angajării", width: 100},
+                                { accessor: "statusLabel", title: "Status", width: 60},
                             ]}
                         />
                     </>

@@ -1,7 +1,7 @@
 import { Table } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { getLeaveTypeColor } from "../../../utils/colorsUtils";
-import { getFreeDays, getLeaveTypes } from "../../../api/LeaveApi";
+import { getFreeDays, getLeaveTypes, getLeaveRequestsByApproverId } from "../../../api/LeaveApi";
 import { getUsersByTeam, getWorkLogsByMonth } from "../../../api/UserApi";
 import { getCurrentMonth } from "../../../utils/dateUtils";
 
@@ -12,6 +12,7 @@ export default function TeamCalendarEmbed({ previewRequest = null }) {
     const [freeDays, setFreeDays] = useState([]);
     const [teamMembers, setTeamMembers] = useState([]);
     const [loggedUser, setLoggedUser] = useState(null);
+    const [pendingRequests, setPendingRequests] = useState([]);
 
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user'));
@@ -26,6 +27,11 @@ export default function TeamCalendarEmbed({ previewRequest = null }) {
                 setTeamMembers(members);
             }
         });
+        if (user) {
+            getLeaveRequestsByApproverId(user.userId).then(reqs => {
+                setPendingRequests(reqs.filter(r => r.status === 'PENDING'));
+            });
+        }
     }, []);
 
     useEffect(() => {
@@ -93,11 +99,32 @@ export default function TeamCalendarEmbed({ previewRequest = null }) {
         setSelectedMonth(`${year}-${String(month).padStart(2, "0")}`);
     };
 
+    const pendingDaySet = useMemo(() => {
+        const set = new Set();
+        const [year, month] = selectedMonth.split("-").map(Number);
+        const numDays = new Date(year, month, 0).getDate();
+        pendingRequests.forEach(req => {
+            for (let d = 1; d <= numDays; d++) {
+                const dateKey = `${selectedMonth}-${String(d).padStart(2, "0")}`;
+                if (dateKey >= req.startDate && dateKey <= req.endDate) {
+                    set.add(`${req.user.userId}-${dateKey}`);
+                }
+            }
+        });
+        return set;
+    }, [pendingRequests, selectedMonth]);
+
     const isPreviewDay = (userId, day) => {
         if (!previewRequest || previewRequest.user.userId !== userId) return false;
         if (isNonWorkingDay(day)) return false;
         const dateKey = `${selectedMonth}-${String(day).padStart(2, "0")}`;
         return dateKey >= previewRequest.startDate && dateKey <= previewRequest.endDate;
+    };
+
+    const isPendingDay = (userId, day) => {
+        if (isNonWorkingDay(day)) return false;
+        const dateKey = `${selectedMonth}-${String(day).padStart(2, "0")}`;
+        return pendingDaySet.has(`${userId}-${dateKey}`);
     };
 
     const previewUserId = previewRequest?.user.userId;
@@ -172,6 +199,17 @@ export default function TeamCalendarEmbed({ previewRequest = null }) {
                                             );
                                         }
 
+                                        if (isPendingDay(user.userId, day)) {
+                                            return (
+                                                <Table.Td key={day} style={{ background: "#fef3c7", textAlign: "center", padding: 6 }}>
+                                                    <div style={{
+                                                        width: 10, height: 10, borderRadius: "50%",
+                                                        backgroundColor: "#f97316", margin: "auto",
+                                                    }} />
+                                                </Table.Td>
+                                            );
+                                        }
+
                                         if (leaveHours > 0 && leaveTypeId) {
                                             return (
                                                 <Table.Td key={day} style={{
@@ -211,12 +249,10 @@ export default function TeamCalendarEmbed({ previewRequest = null }) {
                             <span>{lt.name}</span>
                         </div>
                     ))}
-                    {previewRequest && (
-                        <div className="flex items-center gap-2">
-                            <span className="inline-block h-3 w-3 rounded-full bg-amber-400" />
-                            <span className="text-amber-700 font-medium">Cerere în previzualizare</span>
-                        </div>
-                    )}
+                    <div className="flex items-center gap-2">
+                        <span className="inline-block h-3 w-3 rounded-full" style={{ background: "#f97316" }} />
+                        <span>Cerere în așteptare</span>
+                    </div>
                 </div>
             </div>
         </div>

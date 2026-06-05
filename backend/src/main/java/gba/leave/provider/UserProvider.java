@@ -118,6 +118,7 @@ public class UserProvider
         {
             throw new BusinessException("Parola temporara incorecta pentru email-ul " + email, "PASS_ERR");
         }
+        validatePassword(newPassword);
         String encodedPassword = passwordEncryptionService.encryptPassword(newPassword);
 
         user.setPassword(encodedPassword);

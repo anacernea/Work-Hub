@@ -1,9 +1,9 @@
 import {BrowserRouter as Router, Routes, Route, useLocation} from 'react-router-dom';
 import { useState } from 'react';
-import Login from './pages/login/Login';
+import Login from './pages/auth/Login';
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import Register from "./pages/login/Register";
+import Register from "./pages/auth/Register";
 import Dashboard from "./pages/Dashboard";
 import TeamCalendar from "./pages/TeamCalendar";
 import ManagerDashboard from "./pages/manager/ManagerDashboard";
@@ -13,7 +13,7 @@ import LandingPage from "./pages/LandingPage";
 import {Navbar} from "./components/Navbar";
 import {PublicNavbar} from "./components/PublicNavbar";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/change-password"];
+const PUBLIC_PATHS = ["/", "/login", "/register"];
 
 function AppLayout() {
     const location = useLocation();
