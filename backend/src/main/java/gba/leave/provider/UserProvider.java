@@ -39,7 +39,7 @@ public class UserProvider
     @Value("${app.users.temporary-password-new-users}")
     private String tempPasswordNewUsers;
 
-    private void validatePassword(String password)
+    public void validatePassword(String password)
     {
         if (password == null || password.length() < 8) {
             throw new BusinessException("Parola trebuie să aibă cel puțin 8 caractere.", "INVALID_PASSWORD");

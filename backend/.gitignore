@@ -42,6 +42,7 @@ Thumbs.db
 
 # Sensitive config
 config/GBALeaveService.properties
+src/main/resources/application.properties
 
 # Large media files
 *.mp4

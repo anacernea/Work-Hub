@@ -4,6 +4,8 @@ import Login from './pages/auth/Login';
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import TeamCalendar from "./pages/TeamCalendar";
 import ManagerDashboard from "./pages/manager/ManagerDashboard";
@@ -13,7 +15,7 @@ import LandingPage from "./pages/LandingPage";
 import {Navbar} from "./components/Navbar";
 import {PublicNavbar} from "./components/PublicNavbar";
 
-const PUBLIC_PATHS = ["/", "/login", "/register"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/reset-password"];
 
 function AppLayout() {
     const location = useLocation();
@@ -38,6 +40,8 @@ function AppLayout() {
                             <Route path="/" element={<LandingPage />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+                            <Route path="/reset-password" element={<ResetPassword />} />
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/admin/settings" element={<AdminSettings />} />
                             <Route path="/admin/dashboard" element={<AdminDashboard />} />

@@ -7,6 +7,7 @@ import gba.leave.dto.LoginResponse;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.entity.WorkLog;
+import gba.leave.service.PasswordResetService;
 import gba.leave.service.UserLeaveBalanceService;
 import gba.leave.service.UserService;
 import gba.leave.service.WorkLogService;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.YearMonth;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +29,9 @@ public class UserController
 {
     @Autowired
     UserService userService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     @Autowired
     WorkLogService workLogService;
@@ -64,6 +69,7 @@ public class UserController
     }
 
     //autentificare - public, no token needed
+
     @GetMapping("/getUserByEmailAndPassword/{email}/{password}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(description = "getUserByEmailAndPassword")
@@ -79,6 +85,19 @@ public class UserController
     public void updatePassword(@PathVariable("email") String email, @PathVariable("temporaryPassword") String temporaryPassword, @PathVariable("newPassword") String newPassword)
     {
         userService.updatePassword(email, temporaryPassword, newPassword);
+    }
+
+
+    @PostMapping("/requestPasswordReset/{email}")
+    @ResponseStatus(HttpStatus.OK)
+    public void requestPasswordReset(@PathVariable("email") String email) {
+        passwordResetService.requestReset(email);
+    }
+
+    @PostMapping("/resetPassword/{token}/{newPassword}")
+    @ResponseStatus(HttpStatus.OK)
+    public void resetPassword(@PathVariable("token") String token, @PathVariable("newPassword") String newPassword) {
+        passwordResetService.resetPassword(token, newPassword);
     }
 
 

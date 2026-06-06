@@ -38,6 +38,16 @@ public class JwtUtil {
                 .compact();
     }
 
+    public String generatePasswordResetToken(String email) {
+        return Jwts.builder()
+                .setSubject(email)
+                .claim("type", "password_reset")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 15 * 60 * 1000L))  // 15 min
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
     public Claims extractClaims(String token)  //returneaza payloadul - datele userului
     {
         return Jwts.parserBuilder()

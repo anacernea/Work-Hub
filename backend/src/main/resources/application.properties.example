@@ -1,0 +1,26 @@
+info.build.version=@project.version@
+spring.metrics.export.enabled=true
+management.security.enabled=false
+
+app.version=@project.version@
+app.name=@project.name@
+app.contact.email = office@gmail.com
+app.contact.name = Concediu plus
+
+app.users.temporary-password-new-users=TEMPORARY_PASSWORD
+default-full-time-hours=8
+default-part-time-hours=4
+
+# JWT
+jwt.secret=YOUR_BASE64_JWT_SECRET_HERE
+jwt.expiration=86400000
+
+# Gmail SMTP
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=YOUR_EMAIL@gmail.com
+spring.mail.password=YOUR_APP_PASSWORD_HERE
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+app.frontend.url=http://localhost:3000

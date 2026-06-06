@@ -123,6 +123,16 @@ export default function Login() {
                     >
                         Autentifică-te
                     </button>
+
+                    <div className="text-center">
+                        <button
+                            type="button"
+                            onClick={() => navigate('/forgot-password')}
+                            className="text-sm text-gray-500 hover:text-[#a40433] transition-colors"
+                        >
+                            Ai uitat parola?
+                        </button>
+                    </div>
                 </form>
 
                 <div className="mt-5 pt-5 border-t border-gray-100 text-center">

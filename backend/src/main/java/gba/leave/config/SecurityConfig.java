@@ -32,6 +32,8 @@ public class SecurityConfig {
                 .antMatchers("/api/v1/getUserByEmailAndPassword/**").permitAll()
                 .antMatchers("/api/v1/updatePassword/**").permitAll()
                 .antMatchers("/api/v1/addCompany/**").permitAll()
+                .antMatchers("/api/v1/requestPasswordReset/**").permitAll()
+                .antMatchers("/api/v1/resetPassword/**").permitAll()
                 .antMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .antMatchers("/actuator/**").permitAll()
                 //celelalte requesturi au nevoie de un JWT
