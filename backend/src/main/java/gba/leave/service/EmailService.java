@@ -43,4 +43,34 @@ public class EmailService {
             throw new RuntimeException("Eroare la trimiterea emailului de resetare", e);
         }
     }
+
+    public void sendWelcomeEmail(String toEmail, String firstName, String lastName, String company, String tempPassword, String loginLink)
+    {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(email);
+            helper.setTo(toEmail);
+            helper.setSubject("Bun venit la Concediu Plus");
+
+            String html = "<div style='font-family: Calibri, sans-serif; max-width: 480px; margin: 0 auto;'>"
+                    + "<h2 style='color: #a40433;'>Concediu Plus</h2>"
+                    + "<p>Bun venit, " + firstName + " " + lastName + "!</p>"
+                    + "<p>Contul tău a fost creat de un administrator în cadrul organizației " + company + ". Poți accesa aplicația folosind datele de mai jos.</p>"
+                    + "<p>Email: " + toEmail + "</p>"
+                    + "<p>Parolă temporară: <code style='background:#f4f4f4; padding:2px 6px; border-radius:4px;'>" + tempPassword + "</code></p>"
+                    + "<p style='color:#888; font-size:13px;'>La prima autentificare vei fi redirecționat să îți schimbi parola.</p>"
+                    + "<a href='" + loginLink + "' "
+                    + "style='display:inline-block; background:#a40433; color:#fff; padding:12px 24px; "
+                    + "border-radius:8px; text-decoration:none; font-weight:bold; margin:16px 0;'>"
+                    + "Accesează aplicația</a>"
+                    + "</div>";
+
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new RuntimeException("Eroare la trimiterea emailului de bun venit", e);
+        }
+    }
 }

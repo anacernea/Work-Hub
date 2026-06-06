@@ -5,6 +5,7 @@ import gba.leave.dto.RegisterRequest;
 import gba.leave.entity.User;
 import gba.leave.provider.UserProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,6 +16,15 @@ public class UserService
 {
     @Autowired
     UserProvider userProvider;
+
+    @Autowired
+    EmailService emailService;
+
+    @Value("${app.users.temporary-password-new-users}")
+    private String tempPasswordNewUsers;
+
+    @Value("${app.frontend.url}")
+    private String url;
 
     public User getUserById(Integer userId)
     {
@@ -45,7 +55,9 @@ public class UserService
     }
     public User addUser(User user)
     {
-        return userProvider.addUser(user);
+        User savedUser = userProvider.addUser(user);
+        emailService.sendWelcomeEmail(savedUser.getEmail(), savedUser.getFirstName(), savedUser.getLastName(), savedUser.getCompany().getName(), tempPasswordNewUsers, url + "/login");
+        return savedUser;
     }
     public User registerUser(RegisterRequest request) {
         return userProvider.registerUser(request);
