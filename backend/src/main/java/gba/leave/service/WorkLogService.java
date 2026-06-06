@@ -24,7 +24,7 @@ public class WorkLogService {
         return workLogProvider.getWorkLogsByMonth(month);
     }
 
-    public void ensureWorkLogsForNext6Months(){ workLogProvider.ensureWorkLogsForNext6Months();}
+    public void ensureWorkLogsForNext12Months(){ workLogProvider.ensureWorkLogsForNext12Months();}
     public List<WorkLog> addWorkLogsForMonth(YearMonth month)
     {
         return workLogProvider.addWorkLogsForMonth(month);
@@ -34,9 +34,9 @@ public class WorkLogService {
         return workLogProvider.updateWorkLogsForLeaveRequest(leaveRequest, isAdded);
     }
 
-    public void addWorkLogsForNext6MonthsForUser(User user)
+    public void addWorkLogsForNext12MonthsForUser(User user)
     {
-        workLogProvider.addWorkLogsForNext6MonthsForUser(user);
+        workLogProvider.addWorkLogsForNext12MonthsForUser(user);
     }
 
     public WorkLogStatus getStatusByMonthAndUser(YearMonth month, Integer userId)

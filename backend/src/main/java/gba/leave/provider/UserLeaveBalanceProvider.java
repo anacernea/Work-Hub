@@ -10,9 +10,11 @@ import gba.leave.repository.LeaveTypeRepository;
 import gba.leave.repository.UserLeaveBalanceRepository;
 import gba.leave.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import javax.transaction.Transactional;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
@@ -226,6 +228,67 @@ public class UserLeaveBalanceProvider
         if (grantedDays != null) balance.setGrantedDays(grantedDays);
         if (validUntil != null) balance.setValidUntil(validUntil);
         return userLeaveBalanceRepository.save(balance);
+    }
+
+    @Scheduled(cron = "0 0 0 1 1 *") // in fiecare an
+    @Transactional
+    public void ensureUserLeaveBalances()
+    {
+        int newYear = LocalDate.now().getYear();
+        int prevYear = newYear - 1;
+
+        List<User> activeUsers = userRepository.findByStatus(UserStatus.ACTIV);
+        List<UserLeaveBalance> newBalances = new ArrayList<>();
+
+        for (User user : activeUsers)
+        {
+            List<LeaveType> trackedLeaveTypes = leaveTypeRepository.findByCompanyAndRequiresTracking(user.getCompany(), true);
+
+            for (LeaveType leaveType : trackedLeaveTypes)
+            {
+                // user leave balance curent pentru anul nou
+                if (!userLeaveBalanceRepository.existsByUserAndLeaveTypeAndSourceYearAndType(user, leaveType, newYear, UserLeaveBalanceType.CURRENT))
+                {
+                    UserLeaveBalance current = new UserLeaveBalance();
+                    current.setUser(user);
+                    current.setLeaveType(leaveType);
+                    current.setSourceYear(newYear);
+                    current.setType(UserLeaveBalanceType.CURRENT);
+                    current.setGrantedDays(leaveType.getDefaultDays());
+                    current.setUsedDays(0);
+                    current.setValidFrom(LocalDate.of(newYear, Month.JANUARY, 1));
+                    current.setValidUntil(LocalDate.of(newYear, Month.DECEMBER, 31));
+                    newBalances.add(current);
+                }
+
+                // carryover din anul precedent
+                if (leaveType.getAllowsCarryover() != null && leaveType.getAllowsCarryover() && leaveType.getCarryoverExpirationMonths() != null && !userLeaveBalanceRepository.existsByUserAndLeaveTypeAndSourceYearAndType(user, leaveType, prevYear, UserLeaveBalanceType.CARRYOVER))
+                {
+                    UserLeaveBalance prevCurrent = userLeaveBalanceRepository.findByUserAndLeaveTypeAndSourceYearAndType(user, leaveType, prevYear, UserLeaveBalanceType.CURRENT).orElse(null);
+
+                    if (prevCurrent != null)
+                    {
+                        int remainingDays = prevCurrent.getGrantedDays() - prevCurrent.getUsedDays();
+                        if (remainingDays > 0)
+                        {
+                            UserLeaveBalance carryover = new UserLeaveBalance();
+                            carryover.setUser(user);
+                            carryover.setLeaveType(leaveType);
+                            carryover.setSourceYear(prevYear);
+                            carryover.setType(UserLeaveBalanceType.CARRYOVER);
+                            carryover.setGrantedDays(remainingDays);
+                            carryover.setUsedDays(0);
+                            carryover.setValidFrom(LocalDate.of(newYear, Month.JANUARY, 1));
+                            LocalDate carryoverExpiry = LocalDate.of(newYear, Month.JANUARY, 1).plusMonths(leaveType.getCarryoverExpirationMonths()).minusDays(1);
+                            carryover.setValidUntil(carryoverExpiry);
+                            newBalances.add(carryover);
+                        }
+                    }
+                }
+            }
+        }
+
+        userLeaveBalanceRepository.saveAll(newBalances);
     }
 
 }

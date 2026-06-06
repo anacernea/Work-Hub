@@ -54,7 +54,7 @@ public class CompanyService
         leaveTypeService.addDefaultLeaveTypesForCompany(savedCompany);
         companySettingsService.addCompanySettingsForCompany(savedCompany);
         userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
-        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
+        workLogService.addWorkLogsForNext12MonthsForUser(savedUser);
         return savedCompany;
     }
 }

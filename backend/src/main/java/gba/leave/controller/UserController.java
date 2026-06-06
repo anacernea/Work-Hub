@@ -116,7 +116,7 @@ public class UserController
     {
         User savedUser = userService.addUser(user);
         userLeaveBalanceService.addUserLeaveBalancesForUser(savedUser);
-        workLogService.addWorkLogsForNext6MonthsForUser(savedUser);
+        workLogService.addWorkLogsForNext12MonthsForUser(savedUser);
         return savedUser;
     }
 

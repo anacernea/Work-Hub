@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface UserLeaveBalanceRepository extends JpaRepository<UserLeaveBalance, Integer>, JpaSpecificationExecutor<UserLeaveBalance>
@@ -18,6 +19,10 @@ public interface UserLeaveBalanceRepository extends JpaRepository<UserLeaveBalan
     List<UserLeaveBalance> findByUser_UserId(Integer userId);
 
     boolean existsByUserAndLeaveTypeAndSourceYear(User user, LeaveType leaveType, Integer sourceYear);
+
+    boolean existsByUserAndLeaveTypeAndSourceYearAndType(User user, LeaveType leaveType, Integer sourceYear, UserLeaveBalanceType type);
+
+    Optional<UserLeaveBalance> findByUserAndLeaveTypeAndSourceYearAndType(User user, LeaveType leaveType, Integer sourceYear, UserLeaveBalanceType type);
 
     List<UserLeaveBalance> findByUser_UserIdAndLeaveType_Status(Integer userId, LeaveTypeStatus status);
 

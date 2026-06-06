@@ -14,6 +14,7 @@ import javax.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -84,11 +85,11 @@ public class WorkLogProvider {
         return workLogRepository.findByUser_CompanyAndDateBetween(currentUser.getCompany(), start, end);
     }
 
-    //@Scheduled(cron = "0 0 0 * * *") //apelat in fiecare zi ca sa fie constant 6 luni + verificare daca pica serverul
-    //@Scheduled(cron = "0 */10 * * * *")          //ceva nu merge la scheduler, nu se apeleaza
-    public void ensureWorkLogsForNext6Months() {
+    @Scheduled(cron = "0 0 0 * * *") //apelat in fiecare zi ca sa fie constant 12 luni + verificare daca pica serverul
+    //@Scheduled(cron = "0 */10 * * * *") //la 10 min
+    public void ensureWorkLogsForNext12Months() {
         YearMonth start = YearMonth.now();
-        YearMonth end = YearMonth.from(LocalDate.now().plusMonths(6));
+        YearMonth end = YearMonth.from(LocalDate.now().plusMonths(12));
 
         for (YearMonth ym = start; !ym.isAfter(end); ym = ym.plusMonths(1)) {
             addWorkLogsForMonth(ym);
@@ -208,9 +209,9 @@ public class WorkLogProvider {
         return workLogRepository.saveAll(logs);
     }
 
-    public void addWorkLogsForNext6MonthsForUser(User user) {
+    public void addWorkLogsForNext12MonthsForUser(User user) {
         YearMonth start = YearMonth.now();
-        YearMonth end = YearMonth.from(LocalDate.now().plusMonths(6));
+        YearMonth end = YearMonth.from(LocalDate.now().plusMonths(12));
 
         for (YearMonth ym = start; !ym.isAfter(end); ym = ym.plusMonths(1)) {
             addWorkLogsForMonthForUser(ym, user);
