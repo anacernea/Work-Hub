@@ -52,8 +52,16 @@ export function Navbar({ collapsed, onToggle }) {
                 collapsed ? "w-16" : "w-60"
             } shrink-0`}
         >
-            {/* Header: toggle button */}
-            <div className="flex items-center justify-end px-4 py-4 border-b border-gray-100">
+            {/* Header: title + toggle button */}
+            <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
+                {!collapsed && (
+                    <span
+                        className="text-2xl font-light ml-2"
+                        style={{ fontFamily: "Calibri, sans-serif", color: "#a40433" }}
+                    >
+                        Concediu Plus
+                    </span>
+                )}
                 <button
                     onClick={onToggle}
                     className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
