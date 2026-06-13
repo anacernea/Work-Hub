@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +28,7 @@ import gba.leave.entity.LeaveType;
 import gba.leave.entity.User;
 import gba.leave.entity.UserLeaveBalance;
 import gba.leave.entity.WorkLog;
+import gba.leave.service.EmailService;
 import gba.leave.service.FreeDayService;
 import gba.leave.service.LeaveRequestService;
 import gba.leave.service.LeaveTypeService;
@@ -55,6 +57,12 @@ public class LeaveController {
 
     @Autowired
     private WorkLogService workLogService;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${app.frontend.url}")
+    private String url;
 
     //free days
     @GetMapping("/getFreeDays")
@@ -197,6 +205,12 @@ public class LeaveController {
                 userLeaveBalanceService.updateUsedDays(user.getUserId(), leaveType, saved.getRequestedDays(), saved.getLeaveRequestId());
             }
         }
+
+        if (saved.getStatus() == LeaveRequestStatus.PENDING) {
+            User approver = user.getApprover();
+            emailService.sendNewLeaveRequestEmail(approver.getEmail(), approver.getFirstName(), user.getFirstName(), user.getLastName(), leaveType.getName(), saved.getStartDate(), saved.getEndDate(), url + "/login");
+        }
+
         return saved;
     }
 
@@ -224,7 +238,17 @@ public class LeaveController {
             userLeaveBalanceService.restoreUsedDays(leaveRequestId);
         }
 
+        boolean wasApproved = leaveRequest.getStatus() == LeaveRequestStatus.APPROVED;
+
         leaveRequestService.cancelLeaveRequest(leaveRequestId);
+
+        if (wasApproved) {
+            User user = userService.getUserById(leaveRequest.getUser().getUserId());
+            User approver = user.getApprover();
+            if (approver != null) {
+                emailService.sendLeaveRequestCancelledEmail(approver.getEmail(), approver.getFirstName(), user.getFirstName(), user.getLastName(), leaveType.getName(), leaveRequest.getStartDate(), leaveRequest.getEndDate(), url + "/login");
+            }
+        }
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -267,6 +291,7 @@ public class LeaveController {
     {
         LeaveRequest leaveRequest = leaveRequestService.getLeaveRequestById(leaveRequestId);
         LeaveType leaveType = leaveTypeService.getLeaveTypeById(leaveRequest.getLeaveType().getLeaveTypeId());
+        User user = userService.getUserById(leaveRequest.getUser().getUserId());
 
         if (dto.getStatus() == LeaveRequestStatus.APPROVED) {
             //update work log
@@ -275,7 +300,13 @@ public class LeaveController {
                 userLeaveBalanceService.updateUsedDays(leaveRequest.getUser().getUserId(), leaveType, leaveRequest.getRequestedDays(), leaveRequestId);
         }
 
-        return leaveRequestService.updateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment());
+        LeaveRequest updated = leaveRequestService.updateLeaveRequest(leaveRequestId, dto.getStatus(), dto.getComment());
+
+        if (dto.getStatus() == LeaveRequestStatus.APPROVED || dto.getStatus() == LeaveRequestStatus.REJECTED) {
+            emailService.sendLeaveRequestDecisionEmail(user.getEmail(), user.getFirstName(), leaveType.getName(), leaveRequest.getStartDate(), leaveRequest.getEndDate(), dto.getStatus(), dto.getComment(), url + "/login");
+        }
+
+        return updated;
     }
 
     @PutMapping("/updateStatus/{leaveRequestId}/{status}")
@@ -325,6 +356,14 @@ public class LeaveController {
         if (leaveType.getRequiresTracking() && daysToRestore > 0) {
             userLeaveBalanceService.restorePartialUsedDays(leaveRequestId, daysToRestore);
         }
-        return leaveRequestService.updateApprovedLeaveRequest(leaveRequestId, endDate, newRequestedDays);
+
+        LeaveRequest updated = leaveRequestService.updateApprovedLeaveRequest(leaveRequestId, endDate, newRequestedDays);
+
+        User approver = user.getApprover();
+        if (approver != null) {
+            emailService.sendLeaveRequestEditedEmail(approver.getEmail(), approver.getFirstName(), user.getFirstName(), user.getLastName(), leaveType.getName(), oldEndDate, endDate, url + "/login");
+        }
+
+        return updated;
     }
 }
