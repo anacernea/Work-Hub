@@ -241,7 +241,6 @@ export default function AdminTeams({ embedded = false }) {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Ex: Echipa de dezvoltare"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={form.name}
                                         onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}

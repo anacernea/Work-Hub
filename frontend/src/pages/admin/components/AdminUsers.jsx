@@ -351,7 +351,6 @@ export default function AdminUsers({ embedded = false }) {
                                         </label>
                                         <input
                                             type="text"
-                                            placeholder="Introdu numele"
                                             className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                             value={form.lastName}
                                             onChange={(e) => setField("lastName", e.target.value)}
@@ -364,7 +363,6 @@ export default function AdminUsers({ embedded = false }) {
                                         </label>
                                         <input
                                             type="text"
-                                            placeholder="Introdu prenumele"
                                             className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                             value={form.firstName}
                                             onChange={(e) => setField("firstName", e.target.value)}
@@ -379,7 +377,6 @@ export default function AdminUsers({ embedded = false }) {
                                     </label>
                                     <input
                                         type="email"
-                                        placeholder="email@company.com"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={form.email}
                                         onChange={(e) => setField("email", e.target.value)}
@@ -458,7 +455,6 @@ export default function AdminUsers({ embedded = false }) {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="ex: Software Engineer"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={form.jobTitle}
                                         onChange={(e) => setField("jobTitle", e.target.value)}

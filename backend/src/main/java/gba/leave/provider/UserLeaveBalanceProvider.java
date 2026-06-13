@@ -133,7 +133,7 @@ public class UserLeaveBalanceProvider
                 throw new BusinessException("Balance curent nu este valabil", "BALANCE_NOT_VALID");
             }
             int available = current.getGrantedDays() - current.getUsedDays();
-            if (available - remaining > 0)
+            if (available - remaining >= 0)
                 current.setUsedDays(current.getUsedDays() + remaining);
             else if(leaveType.getAllowsNegativeBalance())
                 current.setUsedDays(current.getUsedDays() + remaining);

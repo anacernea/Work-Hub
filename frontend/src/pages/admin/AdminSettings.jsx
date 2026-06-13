@@ -521,7 +521,6 @@ export default function AdminSettings() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Ex: Concediu de odihnă"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={ltForm.name}
                                         onChange={(e) => setLtForm((f) => ({ ...f, name: e.target.value }))}
@@ -533,7 +532,6 @@ export default function AdminSettings() {
                                     <input
                                         type="number"
                                         min={0}
-                                        placeholder="21"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={ltForm.defaultDays}
                                         onChange={(e) => setLtForm((f) => ({ ...f, defaultDays: e.target.value }))}
@@ -587,7 +585,6 @@ export default function AdminSettings() {
                                         <input
                                             type="number"
                                             min={1}
-                                            placeholder="Ex: 3"
                                             className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30 disabled:bg-gray-100 disabled:text-gray-400"
                                             value={ltForm.carryoverExpirationMonths}
                                             onChange={(e) => setLtForm((f) => ({ ...f, carryoverExpirationMonths: e.target.value }))}
@@ -672,7 +669,6 @@ export default function AdminSettings() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Ex: Crăciun"
                                         className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#a40433]/30"
                                         value={fdForm.name}
                                         onChange={(e) => setFdForm((f) => ({ ...f, name: e.target.value }))}
