@@ -42,8 +42,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if ("ADMIN_MANAGER".equals(profile)) {
                     authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
                 }
+                Integer userId = claims.get("userId", Integer.class);
+
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(email, null, authorities);
+                authentication.setDetails(userId);
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }

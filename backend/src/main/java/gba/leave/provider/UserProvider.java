@@ -62,16 +62,16 @@ public class UserProvider
 
     public List<User> getUsers()
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return userRepository.findByCompany(admin.getCompany());
     }
 
     public List<User> getActiveUsers()
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return userRepository.findByCompanyAndStatus(admin.getCompany(), UserStatus.ACTIV);
     }
@@ -102,8 +102,8 @@ public class UserProvider
 
     public List<User> getUsersByTeam()
     {
-        String managerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User manager = userRepository.findByEmail(managerEmail)
+        Integer managerId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User manager = userRepository.findById(managerId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         Optional<Team> team = teamRepository.findByManager(manager);
         return team.map(t -> userRepository.findByTeamAndStatus(t, UserStatus.ACTIV)).orElse(Collections.emptyList());
@@ -128,8 +128,8 @@ public class UserProvider
     @Transactional
     public User addUser(User user)
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName(); //ia emailul adminului din sesiune
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         user.setCompany(admin.getCompany());
         user.setPassword(passwordEncryptionService.encryptPassword(tempPasswordNewUsers));

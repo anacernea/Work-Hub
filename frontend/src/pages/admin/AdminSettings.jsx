@@ -388,7 +388,6 @@ export default function AdminSettings() {
                                 idAccessor="leaveTypeId"
                                 records={ltRecords}
                                 columns={[
-                                    { accessor: "leaveTypeId", title: "Id", width: 70 },
                                     { accessor: "name", title: "Nume" },
                                     { accessor: "defaultDays", title: "Zile implicite", width: 130,  render: (r) => r.defaultDays ? r.defaultDays : "-"},
                                     { accessor: "requiresTrackingLabel", title: "Urmărire zile", width: 130 },
@@ -445,9 +444,8 @@ export default function AdminSettings() {
                                 idAccessor="freeDayId"
                                 records={fdRecords}
                                 columns={[
-                                    { accessor: "freeDayId", title: "Id", width: 70 },
-                                    { accessor: "name", title: "Nume" },
-                                    { accessor: "dateLabel", title: "Data", width: 150 },
+                                    { accessor: "name", title: "Nume", width: 300},
+                                    { accessor: "dateLabel", title: "Data", width: 200},
                                     {
                                         accessor: "actions",
                                         title: "Acțiuni",

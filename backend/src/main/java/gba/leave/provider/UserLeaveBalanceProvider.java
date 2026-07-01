@@ -37,8 +37,8 @@ public class UserLeaveBalanceProvider
 
     public List<UserLeaveBalance> getUserLeaveBalances()
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return userLeaveBalanceRepository.findByUser_Company(admin.getCompany());
     }

@@ -19,7 +19,7 @@ const TABS = [
     { key: 'CANCELLED', label: 'Anulate' },
 ];
 
-export default function ManagerApprovals({ embedded = false, onRequestsLoaded, onPreviewRequest, previewRequestId }) {
+export default function ManagerApprovals({ embedded = false, onRequestsLoaded, onPreviewRequest, previewRequestId, onStatusChange }) {
     const [requests, setRequests] = useState([]);
     const [activeTab, setActiveTab] = useState('PENDING');
     const [message, setMessage] = useState(null);
@@ -84,6 +84,7 @@ export default function ManagerApprovals({ embedded = false, onRequestsLoaded, o
             setMessage({ text: `Cererea a fost ${label}.`, type: 'success' });
             setReviewPanel(null);
             setComment('');
+            if (onStatusChange) onStatusChange();
         } catch (e) {
             console.error(e);
             setMessage({ text: 'Eroare la procesarea cererii.', type: 'error' });

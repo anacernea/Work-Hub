@@ -198,6 +198,14 @@ export default function AdminUsers({ embedded = false }) {
             };
             if (editingUser) {
                 await updateUser(editingUser.userId, body);
+                const storedUser = JSON.parse(localStorage.getItem("user"));
+                if (storedUser && storedUser.userId === editingUser.userId) {
+                    storedUser.firstName = body.firstName;
+                    storedUser.lastName = body.lastName;
+                    storedUser.email = body.email;
+                    storedUser.profile = body.profile;
+                    localStorage.setItem("user", JSON.stringify(storedUser));
+                }
             } else {
                 await addUser(body);
             }

@@ -78,8 +78,8 @@ public class WorkLogProvider {
 
     public List<WorkLog> getWorkLogsByMonth(YearMonth month)
     {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByEmail(email).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Integer currentUserId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User currentUser = userRepository.findById(currentUserId).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         LocalDate start = month.atDay(1);
         LocalDate end   = month.atEndOfMonth();
         return workLogRepository.findByUser_CompanyAndDateBetween(currentUser.getCompany(), start, end);

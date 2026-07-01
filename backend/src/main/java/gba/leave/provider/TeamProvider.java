@@ -24,8 +24,8 @@ public class TeamProvider
 
     public List<Team> getTeams()
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return teamRepository.findByCompany(admin.getCompany());
     }
@@ -39,8 +39,8 @@ public class TeamProvider
 
     public Team addTeam(Team team)
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         team.setCompany(admin.getCompany());
         return teamRepository.save(team);

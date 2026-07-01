@@ -11,6 +11,7 @@ export default function ManagerDashboard() {
     const [tableRows, setTableRows] = useState(null);
     const [memberCols, setMemberCols] = useState([]);
     const [previewRequest, setPreviewRequest] = useState(null);
+    const [calendarKey, setCalendarKey] = useState(0);
     const calendarRef = useRef(null);
 
     useEffect(() => {
@@ -135,6 +136,10 @@ export default function ManagerDashboard() {
                     embedded
                     onPreviewRequest={handlePreviewRequest}
                     previewRequestId={previewRequest?.leaveRequestId}
+                    onStatusChange={() => {
+                        setCalendarKey(k => k + 1);
+                        fetchTeamBalances();
+                    }}
                 />
             </div>
 
@@ -150,7 +155,7 @@ export default function ManagerDashboard() {
                             </span>
                         )}
                     </p>
-                    <TeamCalendarEmbed previewRequest={previewRequest} />
+                    <TeamCalendarEmbed key={calendarKey} previewRequest={previewRequest} />
                 </div>
             </div>
 

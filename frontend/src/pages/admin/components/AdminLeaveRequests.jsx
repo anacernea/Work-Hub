@@ -202,7 +202,6 @@ export default function AdminLeaveRequests({ embedded = false }) {
                     idAccessor="leaveRequestId"
                     records={filteredRecords}
                     columns={[
-                        { accessor: "leaveRequestId", title: "Id", width: 65 },
                         { accessor: "employeeName", title: "Angajat", width: 170 },
                         { accessor: "leaveTypeName", title: "Tip concediu", width: 160 },
                         { accessor: "startDate", title: "Data început", width: 120 },

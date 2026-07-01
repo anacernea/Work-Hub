@@ -27,15 +27,15 @@ public class LeaveTypeProvider {
 
     public List<LeaveType> getLeaveTypes()
     {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Integer userId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User user = userRepository.findById(userId).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return leaveTypeRepository.findByCompany(user.getCompany());
     }
 
     public List<LeaveType> getActiveLeaveTypes()
     {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Integer userId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User user = userRepository.findById(userId).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return leaveTypeRepository.findByCompanyAndStatus(user.getCompany(), LeaveTypeStatus.ACTIV);
     }
 
@@ -47,15 +47,15 @@ public class LeaveTypeProvider {
 
     public List<LeaveType> getLeaveTypesByRequiresTrackingTrue()
     {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Integer userId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User user = userRepository.findById(userId).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return leaveTypeRepository.findByCompanyAndRequiresTracking(user.getCompany(),  true);
     }
 
     public LeaveType addLeaveType(LeaveType leaveType)
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         leaveType.setCompany(admin.getCompany());
         leaveType.setLeaveTypeTemplate(null);

@@ -30,16 +30,15 @@ public class FreeDayProvider {
 
     public List<FreeDay> getFreeDays()
     {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user  = userRepository.findByEmail(userEmail).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
+        Integer userId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User user = userRepository.findById(userId).orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         return freeDayRepository.findByCompany(user.getCompany());
-        //return freeDayRepository.findAll();
     }
 
     public FreeDay addFreeDay(FreeDay freeDay)
     {
-        String adminEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User admin = userRepository.findByEmail(adminEmail)
+        Integer adminId = (Integer) SecurityContextHolder.getContext().getAuthentication().getDetails();
+        User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException("Userul nu exista", "USER_NOT_FOUND"));
         freeDay.setCompany(admin.getCompany());
         freeDay.setFreeDayTemplate(null);
